@@ -10,7 +10,7 @@
 
 Both machines run this flake. The laptop, madthinkpad, already does: it works well and is at parity with the desktop. The desktop, madxp, still runs Arch.
 
-The primary concern is data loss. madxp holds application data in Docker volumes and system credentials on its root filesystem, and about 300 GB of work and personal files in `/home` on the same drive. The migration succeeds only if nothing the owner needs is lost.
+The primary concern is data loss. madxp holds about 300 GB of work and personal files, including credentials, in `/home`. The root filesystem that will be formatted is on the same drive. The migration succeeds only if nothing the owner needs is lost.
 
 ## What This Change Is
 
@@ -22,7 +22,7 @@ The primary concern is data loss. madxp holds application data in Docker volumes
 
 - Reinstalling or repartitioning madthinkpad.
 - A general backup system for either machine.
-- Keeping the PostgreSQL databases, Valkey data, Bluetooth pairings or Waydroid data. The owner does not need them.
+- Keeping the PostgreSQL databases, Valkey data, Docker data, Bluetooth pairings or Waydroid data. The owner does not need them.
 - Cleaning old Arch files out of `~/.config` and `~/.local/state`. They come along.
 - Moving to the next NixOS release. That follows once both machines are migrated.
 - Game streaming from madxp. It waits for the GPU fault to be settled.

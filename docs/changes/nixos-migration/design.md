@@ -4,9 +4,10 @@
 
 ## Durable Decisions
 
-- **Order:** nothing on madxp's internal drive is changed until the backup has been restored elsewhere and compared, and the preserving install has been rehearsed.
-- **Backup location:** `/mnt/storage`, a separate physical disk in madxp. Application encryption keys and credentials also get an encrypted copy off the machine.
-- **Discarded, by the owner's decision:** the PostgreSQL databases, the Valkey data, Bluetooth pairings and Waydroid's data. They are not backed up. PostgreSQL starts empty, devices are paired again, and Waydroid is initialized again.
+- **Order:** nothing on madxp's internal drive is changed until the backup has been compared with the original and test files restored from it, and the preserving install has been rehearsed.
+- **Backup location:** `/mnt/storage`, a separate physical disk in madxp. The credentials in `/home` also get an encrypted copy off the machine.
+- **Discarded, by the owner's decision:** the PostgreSQL databases, the Valkey data, all Docker data, Bluetooth pairings and Waydroid's data. They are not backed up. Databases and containers start empty, devices are paired again, and Waydroid is initialized again.
+- **Recreated after the cutover:** remote tunnels, set up again rather than copied.
 - **Kernel on madxp:** a named series while the GPU fault is open. See [mainline kernel on madthinkpad](../../decisions/20261124-mainline-kernel-on-madthinkpad.md).
 - **Modules:** new features follow [one enable flag per module](../../decisions/20260922-one-enable-flag-per-module.md).
 - **Test seams:** the installer run against a virtual machine's disk; host evaluation through the quality gates.
@@ -29,12 +30,12 @@ The user's own timers and services that live with their projects in `/home` stay
 
 **Why:** the earlier list of data at risk was incomplete, and anything missed is lost when the root filesystem is formatted.
 
-Still to be decided, on the root filesystem: named Docker volumes, hand-written system services and scripts, registrations with remote services, saved network connections, SSH host keys, and data of system-wide applications (VPN, Flatpak). Not yet examined: anything only root can read. The items under Durable Decisions are already marked discard.
+Still to be decided, on the root filesystem: hand-written system services and scripts, saved network connections, SSH host keys, and data of system-wide applications (VPN, Flatpak). Not yet examined: anything only root can read. The items under Durable Decisions are already settled. The owner's cloud credentials were checked and are in `/home`.
 
 #### Acceptance Criteria
 
 - [ ] Every directory on the root filesystem that holds state not owned by a package is listed, including those only root can read
-- [ ] Every Docker volume, and every enabled system and user service, is listed
+- [ ] Every enabled system and user service is listed
 - [ ] Every explicitly installed package is mapped to a module, or marked as dropped
 - [ ] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
 - [ ] Every item is marked back up, recreate or discard, and the owner has approved the list
@@ -55,10 +56,9 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 #### Acceptance Criteria
 
 - [ ] The backup is on a different physical disk from the one being installed to
-- [ ] Each Docker volume restores into a new volume with matching contents
-- [ ] The workflow application starts from its restored volume and can decrypt its stored credentials
+- [ ] Every item marked "back up" on the root filesystem has been restored to another location and matches the original
 - [ ] The copy of `/home` matches the original when compared by checksum
-- [ ] The encryption keys and credentials have an encrypted copy off the machine, and it has been opened from another machine
+- [ ] The credentials in `/home` have an encrypted copy off the machine, and it has been opened from another machine
 
 **Spec changes applied:** none.
 
@@ -136,7 +136,6 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 - [ ] Services that write data are stopped and the backup is refreshed and verified before the install starts
 - [ ] `/home` and `/mnt/storage` are unchanged after the install
-- [ ] The Docker volumes are restored and match the backup
 - [ ] Every "back up" item in the inventory is confirmed present
 - [ ] The backup is kept until the owner says it can go
 

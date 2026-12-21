@@ -87,7 +87,8 @@ nixos-generate-config --no-filesystems --root /mnt --show-hardware-config \
   > "$src/hosts/$host/hardware-configuration.nix"
 
 # A home directory that is already there belongs to its user: nothing is written
-# to it, and nothing in it changes owner.
+# to it, and nothing in it changes owner. Looked up first, because nixos-install
+# creates a missing one.
 home="/mnt/home/$user"
 if [[ -e "$home" ]]; then
   existing_home=1
@@ -96,18 +97,20 @@ else
   existing_home=0
   dest="$home/work/launcher-os"
 fi
-mkdir -p "$(dirname "$dest")"
-cp -a "$src" "$dest"
 
 nixos-install --no-root-passwd "$@" \
   --option extra-substituters "$(setting '.substituters | join(" ")')" \
   --option extra-trusted-public-keys "$(setting '.publicKeys | join(" ")')"
 
+# Before the password: if that fails, the user already owns their files.
+mkdir -p "$(dirname "$dest")"
+cp -a "$src" "$dest"
+if [[ "$existing_home" -eq 0 ]]; then
+  nixos-enter --root /mnt -c "chown -R $user: /home/$user"
+fi
+
 echo "Set the password for $user:"
 nixos-enter --root /mnt -c "passwd $user"
-if [[ "$existing_home" -eq 0 ]]; then
-  nixos-enter --root /mnt -c "chown -R $user:users /home/$user"
-fi
 
 echo
 if [[ "$existing_home" -eq 0 ]]; then

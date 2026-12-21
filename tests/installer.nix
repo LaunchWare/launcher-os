@@ -124,11 +124,11 @@ let
         };
       testScript = ''
 
-        def install(answer="${name}", settings="${host.installSettings}"):
+        def install(answer="${name}", settings="${host.installSettings}", repeated="secret"):
             """Run the installer, answering its questions. Returns its exit code and output."""
             machine.succeed("rm -rf /tmp/src && mkdir -p /tmp/src/hosts/${name} && echo marker > /tmp/src/marker")
             return machine.execute(
-                f"printf '%s\\nsecret\\nsecret\\n' '{answer}' | "
+                f"printf '%s\\nsecret\\n%s\\n' '{answer}' '{repeated}' | "
                 f"launcher-os-install-host {settings} /tmp/src --system ${host.toplevel} "
                 "--no-channel-copy --option substituters ''' 2>&1",
                 timeout=600,
@@ -219,6 +219,14 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
         )
         refuses("is listed more than once", settings="/tmp/twice.json")
 
+    with subtest("a mistyped password leaves a new home directory to its user"):
+        status, output = install(repeated="typo")
+        assert status != 0, output
+        machine.succeed("test -e /mnt/home/alice/work/launcher-os/marker")
+        others = machine.succeed("find /mnt/home/alice ! -user 1000 -o ! -group 1000")
+        assert others == "", others
+        machine.succeed("umount -R /mnt")
+
     def record(home):
         """Everything about the files under a directory, to compare before and after."""
         return machine.succeed(
@@ -234,6 +242,7 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
         machine.succeed(
             "mkdir -p /old/root /old/boot /old/home",
             "mount /dev/vdb1 /old/boot && mount /dev/vdb2 /old/root && mount /dev/vdb3 /old/home",
+            "rm -r /old/home/alice",
             "mkdir -p /old/boot/EFI/arch && echo loader > /old/boot/EFI/arch/old.efi",
             "echo old > /old/root/old-system",
             "mkdir -p /old/home/alice/docs /old/home/alice/work/launcher-os && cd /old/home/alice"

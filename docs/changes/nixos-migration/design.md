@@ -79,9 +79,9 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [ ] The installer lists what it will format and what it will keep before asking for confirmation
 - [ ] It stops before changing anything if a partition to be kept is missing or is not the expected filesystem
 - [ ] After a rehearsal on a virtual machine with files in `/home`, their contents, owners and permissions are unchanged
-- [ ] Installing a host that declares a whole-disk layout works as before
+- [x] Installing a host that declares a whole-disk layout works as before
 
-**Spec changes applied:** MODIFIED Whole-disk install, ADDED Kept partitions, both in machine install.
+**Spec changes applied:** MODIFIED Whole-disk install, ADDED Kept partitions, both in machine install; ADDED Installer test in quality gates.
 
 **Tracker item:**
 

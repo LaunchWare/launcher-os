@@ -63,3 +63,13 @@ The system SHALL NOT format or lint a host's generated `hardware-configuration.n
 - **Given** a regenerated hardware configuration
 - **When** the gates run
 - **Then** its formatting is not reported
+
+### Requirement: Installer test
+
+CI SHALL install small test hosts onto disk images in a virtual machine, on pull requests and on pushes to `main`, and SHALL fail if the result is not what the installer promises.
+
+#### Scenario: The installer breaks
+
+- **Given** a pull request after which the installer no longer completes
+- **When** CI runs
+- **Then** the installer check fails

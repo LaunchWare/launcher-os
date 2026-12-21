@@ -3,6 +3,7 @@ inputs: {
     inputs.dms.nixosModules.default
     inputs.vicinae.nixosModules.default
     inputs.handy.nixosModules.default
+    ./install.nix
     ./base.nix
     (import ./desktop.nix inputs)
     (import ./dev.nix inputs)

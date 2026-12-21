@@ -28,7 +28,7 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      launcherPkgs = pkgs.callPackage ./pkgs { inherit (disko.packages.${system}) disko; };
+      launcherPkgs = pkgs.callPackage ./pkgs { };
 
       mkHost =
         hostName:
@@ -47,6 +47,12 @@
 
       # What `nix fmt` reaches for, and the same formatter the gates check with.
       formatter.${system} = pkgs.nixfmt;
+
+      # Not under `checks`: nix flake check would build it, and it needs KVM.
+      packages.${system}.installer-test = pkgs.callPackage ./tests/installer.nix {
+        inherit (launcherPkgs) install-host;
+        diskoModule = disko.nixosModules.disko;
+      };
 
       apps.${system} = {
         install = {

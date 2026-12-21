@@ -5,7 +5,6 @@
   curl,
   deadnix,
   desktop-file-utils,
-  disko,
   git,
   hyprland,
   imagemagick,
@@ -20,6 +19,17 @@
   util-linux,
   xdg-utils,
 }:
+let
+  install-host = writeShellApplication {
+    name = "launcher-os-install-host";
+    runtimeInputs = [
+      jq
+      nixos-install-tools
+      util-linux
+    ];
+    text = builtins.readFile ./install-host.sh;
+  };
+in
 {
   check = writeShellApplication {
     name = "launcher-os-check";
@@ -49,13 +59,13 @@
   install = writeShellApplication {
     name = "launcher-os-install";
     runtimeInputs = [
-      disko
       git
-      nixos-install-tools
-      util-linux
+      install-host
     ];
     text = builtins.readFile ./install.sh;
   };
+
+  inherit install-host;
 
   launch-or-focus = writeShellApplication {
     name = "launch-os-launch-or-focus.sh";

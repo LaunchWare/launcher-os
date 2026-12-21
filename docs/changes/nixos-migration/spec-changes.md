@@ -28,6 +28,18 @@ For a host that declares partitions to keep, the system SHALL format only the ot
 - **When** the installer runs
 - **Then** it exits with an error and the disk is unchanged
 
+## capabilities/quality-gates.md
+
+### ADDED Requirement: Installer test
+
+CI SHALL install small test hosts onto disk images in a virtual machine, on pull requests and on pushes to `main`, and SHALL fail if the result is not what the installer promises.
+
+#### Scenario: The installer breaks
+
+- **Given** a pull request after which the installer no longer completes
+- **When** CI runs
+- **Then** the installer check fails
+
 ## capabilities/gaming.md
 
 New capability. Summary: Runs Steam games on hosts with `launcher-os.gaming.enable`.

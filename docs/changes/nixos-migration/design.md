@@ -75,13 +75,13 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 #### Acceptance Criteria
 
-- [ ] A host can declare which partitions are kept
-- [ ] The installer lists what it will format and what it will keep before asking for confirmation
-- [ ] It stops before changing anything if a partition to be kept is missing or is not the expected filesystem
-- [ ] After a rehearsal on a virtual machine with files in `/home`, their contents, owners and permissions are unchanged
-- [ ] Installing a host that declares a whole-disk layout works as before
+- [x] A host can declare which partitions are kept
+- [x] The installer lists what it will format and what it will keep before asking for confirmation
+- [x] It stops before changing anything if a partition to be kept is missing or is not the expected filesystem
+- [x] After a rehearsal on a virtual machine with files in `/home`, their contents, owners and permissions are unchanged
+- [x] Installing a host that declares a whole-disk layout works as before
 
-**Spec changes applied:** MODIFIED Whole-disk install, ADDED Kept partitions, both in machine install.
+**Spec changes applied:** MODIFIED Confirmation before erasing, Whole-disk install, Hardware configuration recorded and First-login setup, ADDED Kept partitions, Unexpected disks refused and Existing home left alone, all in machine install; ADDED Installer test in quality gates.
 
 **Tracker item:**
 
@@ -96,7 +96,7 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 #### Acceptance Criteria
 
 - [ ] `madxp` evaluates in the quality gates and has been built in full
-- [ ] The host declares `/home` and `/mnt/storage` as kept
+- [ ] The host declares `/home` as kept, mounts `/mnt/storage` in place, and declares the group and mode the owner's home directory already has
 - [ ] Every item marked "recreate" in the inventory is provided by a module or by the host
 - [ ] The owner can log in to madxp over SSH when its display is not working
 - [ ] The GPU recovery runs at boot before the greeter, and Wake-on-LAN is configured unless the GPU bug has ruled it out

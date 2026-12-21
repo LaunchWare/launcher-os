@@ -5,8 +5,8 @@
 ## Durable Decisions
 
 - **Order:** nothing on madxp's internal drive is changed until the backup has been restored elsewhere and compared, and the preserving install has been rehearsed.
-- **Backup location:** `/mnt/storage`, a separate physical disk in madxp. The database dump, application encryption keys and credentials also get an encrypted copy off the machine.
-- **PostgreSQL:** restored from a dump into version 18. The Arch data directory is never reused.
+- **Backup location:** `/mnt/storage`, a separate physical disk in madxp. Application encryption keys and credentials also get an encrypted copy off the machine.
+- **Discarded, by the owner's decision:** the PostgreSQL databases, the Valkey data, Bluetooth pairings and Waydroid's data. They are not backed up. PostgreSQL starts empty, devices are paired again, and Waydroid is initialized again.
 - **Kernel on madxp:** a named series while the GPU fault is open. See [mainline kernel on madthinkpad](../../decisions/20261124-mainline-kernel-on-madthinkpad.md).
 - **Modules:** new features follow [one enable flag per module](../../decisions/20260922-one-enable-flag-per-module.md).
 - **Test seams:** the installer run against a virtual machine's disk; host evaluation through the quality gates.
@@ -29,12 +29,12 @@ The user's own timers and services that live with their projects in `/home` stay
 
 **Why:** the earlier list of data at risk was incomplete, and anything missed is lost when the root filesystem is formatted.
 
-Known so far, on the root filesystem: the PostgreSQL cluster, named Docker volumes, the Valkey data, hand-written system services and scripts, registrations with remote services, saved network connections, SSH host keys, Bluetooth pairings, and data of system-wide applications (VPN, Waydroid, Flatpak). Not yet examined: the list of databases, and anything only root can read.
+Still to be decided, on the root filesystem: named Docker volumes, hand-written system services and scripts, registrations with remote services, saved network connections, SSH host keys, and data of system-wide applications (VPN, Flatpak). Not yet examined: anything only root can read. The items under Durable Decisions are already marked discard.
 
 #### Acceptance Criteria
 
 - [ ] Every directory on the root filesystem that holds state not owned by a package is listed, including those only root can read
-- [ ] Every database, Docker volume, and enabled system and user service is listed
+- [ ] Every Docker volume, and every enabled system and user service, is listed
 - [ ] Every explicitly installed package is mapped to a module, or marked as dropped
 - [ ] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
 - [ ] Every item is marked back up, recreate or discard, and the owner has approved the list
@@ -55,11 +55,10 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 #### Acceptance Criteria
 
 - [ ] The backup is on a different physical disk from the one being installed to
-- [ ] The database dump restores into a clean PostgreSQL 18, and its databases, roles and row counts match the original
 - [ ] Each Docker volume restores into a new volume with matching contents
 - [ ] The workflow application starts from its restored volume and can decrypt its stored credentials
 - [ ] The copy of `/home` matches the original when compared by checksum
-- [ ] The dump, encryption keys and credentials have an encrypted copy off the machine, and it has been opened from another machine
+- [ ] The encryption keys and credentials have an encrypted copy off the machine, and it has been opened from another machine
 
 **Spec changes applied:** none.
 
@@ -137,7 +136,7 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 - [ ] Services that write data are stopped and the backup is refreshed and verified before the install starts
 - [ ] `/home` and `/mnt/storage` are unchanged after the install
-- [ ] The databases and Docker volumes are restored and match the backup
+- [ ] The Docker volumes are restored and match the backup
 - [ ] Every "back up" item in the inventory is confirmed present
 - [ ] The backup is kept until the owner says it can go
 

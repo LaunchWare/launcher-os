@@ -33,16 +33,16 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 ## Domain Model
 
 - A **host** imports every **module** and enables some of them. It names one primary user, whom modules add to the groups they need.
-- A host declares one disk layout. madthinkpad has a 1G boot partition, 36G swap (the resume device), a 187G root and `/home` on the rest.
+- A host either declares a whole disk with disko, or lists existing partitions to format and to keep. It cannot do both. madthinkpad has a 1G boot partition, 36G swap (the resume device), a 187G root and `/home` on the rest.
 - Building a host produces a **generation**.
 
 ## Contracts
 
-- **Module options:** `launcher-os.user`, and `launcher-os.<name>.enable` for `desktop`, `dev`, `apps`, `printing`, `laptop` and `remoteAccess`.
+- **Module options:** `launcher-os.user`, and `launcher-os.<name>.enable` for `desktop`, `dev`, `apps`, `printing`, `laptop` and `remoteAccess`. `launcher-os.install.format` and `launcher-os.install.keep` list partitions by mount point.
 - **`/etc/launcher-os/hypr`:** `autostart.lua`, `env.lua`, `bindings.lua`, `bindings/wm.lua` and `bindings/media.lua`, loaded by the dotfiles.
 - **Commands the dotfiles and users call:** `los`, `launch-os-launch-or-focus.sh`, `launch-os-restart-app.sh` and `launcher-os-install-webapp`.
 - **F13** is sent by right Alt on the external keyboard. The dotfiles use it as a leader key.
-- **What the installer reads from a host:** the JSON file `system.build.installSettings`, with the host name, the user, the target disk, the script that erases it, and any extra binary caches.
+- **What the installer reads from a host:** the JSON file `system.build.installSettings`, with the host name, the user, any extra binary caches, and either the target disk with the script that erases it or the lists of partitions to format and to keep.
 - **Environment variables:** `LAUNCHER_OS_FLAKE` for `los`; `LAUNCHER_OS_REPO` and `LAUNCHER_OS_BRANCH` for the installer.
 
 ## Invariants

@@ -28,7 +28,7 @@ The system SHALL install from the `main` branch of the launcher-os repository, u
 
 ### Requirement: Confirmation before erasing
 
-The system SHALL show the target disk and its partitions, and SHALL NOT change the disk until the user types the host name.
+The system SHALL show what it is about to erase, and SHALL NOT change the disk until the user types the host name.
 
 #### Scenario: Wrong name
 
@@ -38,11 +38,11 @@ The system SHALL show the target disk and its partitions, and SHALL NOT change t
 
 ### Requirement: Whole-disk install
 
-The system SHALL erase every partition on the target disk and create the layout the host declares.
+For a host that keeps no partitions, the system SHALL erase every partition on the target disk and create the layout the host declares.
 
 #### Scenario: Disk with existing data
 
-- **Given** the target disk holds partitions with data
+- **Given** the target disk holds partitions with data, and the host keeps none
 - **When** the user confirms
 - **Then** all of them are destroyed, including any `/home`
 
@@ -91,3 +91,19 @@ The system SHALL ask for the primary user's password and SHALL NOT set one for r
 - **Given** any machine
 - **When** the user runs `los bootstrap` alone
 - **Then** it prints its usage and changes nothing
+
+### Requirement: Kept partitions
+
+For a host that chooses its partitions, the system SHALL format only the ones the host lists to format, and SHALL list what it will format and what it will keep before asking for confirmation. It SHALL NOT change the partition table. Files on a kept partition stay as they are, except that NixOS adds its boot files to a kept `/boot`.
+
+#### Scenario: Reinstalling with an existing home
+
+- **Given** a host that keeps `/home`, and a disk whose `/home` holds files
+- **When** the user confirms the install
+- **Then** the root filesystem is formatted, and the files in `/home` are unchanged
+
+#### Scenario: Another system's boot files
+
+- **Given** a host that keeps `/boot`, where another system has its boot files
+- **When** the user confirms the install
+- **Then** those files are still there beside the ones NixOS adds

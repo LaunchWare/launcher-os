@@ -5,6 +5,8 @@
   curl,
   deadnix,
   desktop-file-utils,
+  dosfstools,
+  e2fsprogs,
   git,
   hyprland,
   imagemagick,
@@ -23,6 +25,8 @@ let
   install-host = writeShellApplication {
     name = "launcher-os-install-host";
     runtimeInputs = [
+      dosfstools
+      e2fsprogs
       jq
       nixos-install-tools
       util-linux

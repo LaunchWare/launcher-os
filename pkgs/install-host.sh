@@ -8,19 +8,56 @@ setting() { jq -r "$1" "$settings"; }
 
 host=$(setting .host)
 user=$(setting .user)
-disk=$(setting .disk)
+
+# The partitions listed under "format" or "keep", one per line. Both lists are
+# empty for a host that takes the whole disk.
+partitions() { jq -r --arg list "$1" '.[$list][] | [.mountPoint, .device, .fsType, .mountOptions] | @tsv' "$settings"; }
+
+show() {
+  while IFS=$'\t' read -r mount_point device _; do
+    printf '  %-10s %s\n' "$mount_point" "$(lsblk -dno PATH,SIZE,FSTYPE,LABEL "$device")"
+  done < <(partitions "$1")
+}
+
+format_and_mount() {
+  while IFS=$'\t' read -r _ device fs_type _; do
+    case "$fs_type" in
+    ext4) mkfs.ext4 -q -F "$device" ;;
+    vfat) mkfs.vfat "$device" ;;
+    esac
+  done < <(partitions format)
+
+  # Byte order puts / before the directories inside it; other locales may not.
+  while IFS=$'\t' read -r mount_point device fs_type options; do
+    mount --mkdir -t "$fs_type" -o "$options" "$device" "/mnt$mount_point"
+  done < <({ partitions format; partitions keep; } | LC_ALL=C sort)
+}
 
 echo
-lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL "$disk"
+if [[ -n "$(partitions format)" ]]; then
+  echo "Installing $host will ERASE these partitions:"
+  show format
+  echo
+  echo "It will KEEP the files on these (NixOS adds its boot files to /boot):"
+  show keep
+else
+  disk=$(setting .disk)
+  lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL "$disk"
+  echo
+  echo "Installing $host will ERASE EVERYTHING on $disk."
+fi
 echo
-echo "Installing $host will ERASE EVERYTHING on $disk."
 read -rp "Type the host name to continue: " confirmation
 if [[ "$confirmation" != "$host" ]]; then
   echo "Aborted; nothing was changed." >&2
   exit 1
 fi
 
-"$(setting .wipeScript)" --yes-wipe-all-disks
+if [[ -n "$(partitions format)" ]]; then
+  format_and_mount
+else
+  "$(setting .wipeScript)" --yes-wipe-all-disks
+fi
 
 nixos-generate-config --no-filesystems --root /mnt --show-hardware-config \
   > "$src/hosts/$host/hardware-configuration.nix"

@@ -2,6 +2,7 @@
 # script and settings file the installer uses. Run it with
 # `nix build .#installer-test`; it needs KVM, and never touches a real disk.
 {
+  linkFarmFromDrvs,
   path,
   stdenv,
   testers,
@@ -68,61 +69,135 @@ let
       };
     };
   };
-in
-testers.runNixOSTest {
-  name = "launcher-os-installer";
 
-  nodes.machine =
-    { pkgs, ... }:
-    {
-      virtualisation = {
-        cores = 2;
-        memorySize = 3072;
-        emptyDiskImages = [ 8192 ];
-        additionalPaths = [
-          wholeDisk.toplevel
-          wholeDisk.installSettings
-        ];
-      };
-      environment.systemPackages = [
-        install-host
-        pkgs.gptfdisk
-      ];
+  uuid = n: "00000000-0000-4000-8000-00000000000${toString n}";
+  byUuid = n: fsType: {
+    device = "/dev/disk/by-partuuid/${uuid n}";
+    inherit fsType;
+  };
+
+  keptHome = target {
+    networking.hostName = "kepthome";
+    launcher-os.install = {
+      format."/" = byUuid 2 "ext4";
+      keep."/boot" = byUuid 1 "vfat";
+      keep."/home" = byUuid 3 "ext4";
     };
+    # NixOS gives a home directory to its user's group, so a host that keeps one
+    # has to name the group the files already belong to.
+    users.groups.alice.gid = 1000;
+    users.users.alice.group = "alice";
+  };
 
-  testScript = ''
-    def install(host, settings, system, answer=None):
-        """Run the installer, answering its questions, and return its exit code and output."""
-        machine.succeed(f"rm -rf /tmp/src && mkdir -p /tmp/src/hosts/{host} && echo marker > /tmp/src/marker")
-        return machine.execute(
-            f"printf '%s\\nsecret\\nsecret\\n' '{answer or host}' | "
-            f"launcher-os-install-host {settings} /tmp/src --system {system} "
-            "--no-channel-copy --option substituters ''' 2>&1",
-            timeout=600,
-        )
+  # Hosts that could lose data have to fail before there is anything to install.
+  refused =
+    module:
+    !(builtins.tryEval (target { launcher-os.install = module; }).installSettings.drvPath).success;
 
-    machine.wait_for_unit("multi-user.target")
+  installerTest =
+    name: host: testScript:
+    testers.runNixOSTest {
+      name = "launcher-os-installer-${name}";
+      nodes.machine =
+        { pkgs, ... }:
+        {
+          virtualisation = {
+            cores = 2;
+            memorySize = 3072;
+            emptyDiskImages = [ 8192 ];
+            additionalPaths = [
+              host.toplevel
+              host.installSettings
+            ];
+          };
+          environment.systemPackages = [
+            install-host
+            pkgs.acl
+            pkgs.attr
+            pkgs.dosfstools
+            pkgs.gptfdisk
+          ];
+        };
+      testScript = ''
+        def install(answer="${name}"):
+            """Run the installer, answering its questions. Returns its exit code and output."""
+            machine.succeed("rm -rf /tmp/src && mkdir -p /tmp/src/hosts/${name} && echo marker > /tmp/src/marker")
+            return machine.execute(
+                f"printf '%s\\nsecret\\nsecret\\n' '{answer}' | "
+                "launcher-os-install-host ${host.installSettings} /tmp/src --system ${host.toplevel} "
+                "--no-channel-copy --option substituters ''' 2>&1",
+                timeout=600,
+            )
 
-    with subtest("whole disk: a wrong name changes nothing"):
+        def check_installed():
+            for directory in ["/mnt", "/mnt/boot", "/mnt/home"]:
+                machine.succeed(f"mountpoint {directory}")
+            machine.succeed("test -e /mnt/boot/EFI/systemd/systemd-bootx64.efi")
+            machine.succeed("readlink /mnt/nix/var/nix/profiles/system-1-link | grep -qF ${host.toplevel}")
+            machine.succeed("grep -q '^alice:[$]' /mnt/etc/shadow")
+
+        machine.wait_for_unit("multi-user.target")
+
+        ${testScript}
+      '';
+    };
+in
+assert refused { keep."/home" = byUuid 3 "ext4"; };
+assert refused {
+  format."/" = byUuid 2 "ext4";
+  keep."/" = byUuid 3 "ext4";
+};
+assert refused {
+  format."/" = {
+    device = "/dev/vdb2";
+    fsType = "ext4";
+  };
+};
+linkFarmFromDrvs "launcher-os-installer-tests" [
+  (installerTest "wholedisk" wholeDisk ''
+    with subtest("a wrong name changes nothing"):
         machine.succeed("sgdisk -n1:0:0 /dev/vdb && udevadm settle && mkfs.ext4 -q /dev/vdb1")
         before = machine.succeed("sha256sum /dev/vdb")
-        status, output = install("wholedisk", "${wholeDisk.installSettings}", "${wholeDisk.toplevel}", answer="nope")
+        status, output = install(answer="nope")
         assert status != 0, output
         assert "Aborted; nothing was changed." in output, output
         assert machine.succeed("sha256sum /dev/vdb") == before
 
-    with subtest("whole disk: erases the disk and installs"):
-        status, output = install("wholedisk", "${wholeDisk.installSettings}", "${wholeDisk.toplevel}")
+    with subtest("erases the disk and installs"):
+        status, output = install()
         assert status == 0, output
         assert "ERASE EVERYTHING on /dev/vdb" in output, output
-        for directory in ["/mnt", "/mnt/boot", "/mnt/home"]:
-            machine.succeed(f"mountpoint {directory}")
-        machine.succeed("test -e /mnt/boot/EFI/systemd/systemd-bootx64.efi")
-        machine.succeed("readlink /mnt/nix/var/nix/profiles/system-1-link | grep -qF ${wholeDisk.toplevel}")
+        check_installed()
         machine.succeed("grep -q marker /mnt/home/alice/work/launcher-os/marker")
         machine.succeed("test -s /mnt/home/alice/work/launcher-os/hosts/wholedisk/hardware-configuration.nix")
         machine.succeed("test $(stat -c %u:%g /mnt/home/alice/work/launcher-os/marker) = 1000:100")
-        machine.succeed("grep -q '^alice:[$]' /mnt/etc/shadow")
-        machine.succeed("umount -R /mnt")
-  '';
-}
+  '')
+
+  (installerTest "kepthome" keptHome ''
+    with subtest("an earlier system with files in /home"):
+        machine.succeed(
+            "sgdisk -n1:0:+500M -t1:EF00 -u1:${uuid 1} -n2:0:+4G -u2:${uuid 2} -n3:0:0 -u3:${uuid 3} /dev/vdb",
+            "udevadm settle",
+            "mkfs.vfat /dev/vdb1 && mkfs.ext4 -q -L oldroot /dev/vdb2 && mkfs.ext4 -q -L home /dev/vdb3",
+            "mkdir -p /old/root /old/boot /old/home",
+            "mount /dev/vdb1 /old/boot && mount /dev/vdb2 /old/root && mount /dev/vdb3 /old/home",
+            "mkdir -p /old/boot/EFI/arch && echo loader > /old/boot/EFI/arch/old.efi",
+            "echo old > /old/root/old-system",
+            "mkdir -p /old/home/alice/docs && echo precious > /old/home/alice/docs/file",
+            "umount /old/boot /old/root /old/home",
+        )
+
+    with subtest("formats only the root partition"):
+        table = machine.succeed("sgdisk -p /dev/vdb")
+        status, output = install()
+        assert status == 0, output
+        erased, kept = output.split("It will KEEP")
+        assert "/dev/vdb2" in erased and "/dev/vdb3" not in erased and "/dev/vdb1" not in erased, output
+        assert "/dev/vdb1" in kept and "/dev/vdb3" in kept, output
+        check_installed()
+        assert machine.succeed("sgdisk -p /dev/vdb") == table
+        machine.succeed("test ! -e /mnt/old-system")
+        machine.succeed("grep -q loader /mnt/boot/EFI/arch/old.efi")
+        machine.succeed("grep -q precious /mnt/home/alice/docs/file")
+  '')
+]

@@ -75,13 +75,13 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 #### Acceptance Criteria
 
-- [ ] A host can declare which partitions are kept
-- [ ] The installer lists what it will format and what it will keep before asking for confirmation
+- [x] A host can declare which partitions are kept
+- [x] The installer lists what it will format and what it will keep before asking for confirmation
 - [ ] It stops before changing anything if a partition to be kept is missing or is not the expected filesystem
 - [ ] After a rehearsal on a virtual machine with files in `/home`, their contents, owners and permissions are unchanged
 - [x] Installing a host that declares a whole-disk layout works as before
 
-**Spec changes applied:** MODIFIED Whole-disk install, ADDED Kept partitions, both in machine install; ADDED Installer test in quality gates.
+**Spec changes applied:** MODIFIED Confirmation before erasing and Whole-disk install, ADDED Kept partitions and Unexpected disks refused, all in machine install; ADDED Installer test in quality gates.
 
 **Tracker item:**
 

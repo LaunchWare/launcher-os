@@ -52,7 +52,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **Graphics libraries come from Hyprland's nixpkgs** when the desktop is enabled. Held by `modules/desktop.nix`.
 - **The greeter and the shell use the same DMS package.** Held by `modules/desktop.nix`.
 - **A disabled module changes nothing.** Held by `lib.mkIf` in each module. The desktop module also turns off the Vicinae input server, which its upstream module enables by default.
-- **Hooks and CI run the same gates.** Both call `nix run .#check`.
+- **Hooks and CI run the same gates, except the installer test.** Both call `nix run .#check`. Only CI runs `nix build .#installer-test`, which needs KVM.
 - **The installer writes nothing to a home directory that already exists.** Checked by the installer test.
 - **Every host evaluates.** Checked by `nix run .#check -- --full`.
 - **The flake has no `checks` output,** so `nix flake check` builds nothing.

@@ -22,7 +22,7 @@ The primary concern is data loss. madxp holds about 300 GB of work and personal 
 
 - Reinstalling or repartitioning madthinkpad.
 - A general backup system for either machine.
-- Keeping the PostgreSQL databases, Valkey data, Docker data, Bluetooth pairings or Waydroid data. The owner does not need them.
+- Keeping the PostgreSQL databases, Valkey data, Docker data, Bluetooth pairings, Waydroid data, SSH host keys or saved network connections. The owner does not need them.
 - Cleaning old Arch files out of `~/.config` and `~/.local/state`. They come along.
 - Moving to the next NixOS release. That follows once both machines are migrated.
 - Game streaming from madxp. It waits for the GPU fault to be settled.

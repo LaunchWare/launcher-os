@@ -6,8 +6,9 @@
 
 - **Order:** nothing on madxp's internal drive is changed until the backup has been compared with the original and test files restored from it, and the preserving install has been rehearsed.
 - **Backup location:** `/mnt/storage`, a separate physical disk in madxp. The credentials in `/home` also get an encrypted copy off the machine.
-- **Discarded, by the owner's decision:** the PostgreSQL databases, the Valkey data, all Docker data, Bluetooth pairings and Waydroid's data. They are not backed up. Databases and containers start empty, devices are paired again, and Waydroid is initialized again.
-- **Recreated after the cutover:** remote tunnels, set up again rather than copied.
+- **Discarded, by the owner's decision:** the PostgreSQL databases, the Valkey data, all Docker data, Bluetooth pairings, Waydroid's data, SSH host keys and saved network connections. They are not backed up. Databases and containers start empty, devices are paired again, Waydroid is initialized again, and machines that connect to madxp see a new host key.
+- **Recreated after the cutover:** remote tunnels and the VPN client, set up again rather than copied.
+- **Moved into the madxp host:** Wake-on-LAN, and the script and service that recover a GPU missing at boot. Both were written by hand on the Arch system.
 - **Kernel on madxp:** a named series while the GPU fault is open. See [mainline kernel on madthinkpad](../../decisions/20261124-mainline-kernel-on-madthinkpad.md).
 - **Modules:** new features follow [one enable flag per module](../../decisions/20260922-one-enable-flag-per-module.md).
 - **Test seams:** the installer run against a virtual machine's disk; host evaluation through the quality gates.
@@ -30,7 +31,7 @@ The user's own timers and services that live with their projects in `/home` stay
 
 **Why:** the earlier list of data at risk was incomplete, and anything missed is lost when the root filesystem is formatted.
 
-Still to be decided, on the root filesystem: hand-written system services and scripts, saved network connections, SSH host keys, and data of system-wide applications (VPN, Flatpak). Not yet examined: anything only root can read. The items under Durable Decisions are already settled. The owner's cloud credentials were checked and are in `/home`.
+The items under Durable Decisions are settled, and the owner's cloud credentials were checked and are in `/home`. What remains is the package list, where Steam keeps its per-game data, and anything only root can read.
 
 #### Acceptance Criteria
 
@@ -97,6 +98,7 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [ ] `madxp` evaluates in the quality gates and has been built in full
 - [ ] The host declares `/home` and `/mnt/storage` as kept
 - [ ] Every item marked "recreate" in the inventory is provided by a module or by the host
+- [ ] madxp wakes from a network request, and the GPU recovery runs at boot before the greeter
 - [ ] Steam finds the existing library on `/mnt/storage`
 - [ ] The local language model answers a request
 

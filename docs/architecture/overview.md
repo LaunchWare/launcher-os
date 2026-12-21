@@ -1,0 +1,54 @@
+# Architecture
+
+A NixOS flake whose modules are composed into hosts, plus a few packaged scripts that install, update and check them.
+
+Current state only. Rationale lives in [decisions](../decisions/); planned work lives in [changes](../changes/).
+
+## Context
+
+```text
+ flake inputs ──▶ this flake ──nixos-rebuild──▶ host system
+ (nixpkgs, Hyprland,   │                            │
+  DMS, Vicinae,        │                            └─ /etc/launcher-os/hypr
+  Handy, disko)        │                                       ▲
+                       └─ los ──runs──▶ chezmoi ──▶ $HOME ──loads
+```
+
+- **The dotfiles repository** owns `$HOME`. Its Hyprland configuration loads the files this flake delivers to `/etc/launcher-os/hypr`.
+- **Binary caches** for Hyprland and Vicinae are configured by the desktop module.
+- **GitHub Actions** checks pull requests and refreshes `flake.lock` weekly.
+
+## Components
+
+- **`flake.nix`** declares the inputs, exports `nixosModules.default`, defines each host through `mkHost`, and exposes the `install` and `check` apps and the formatter.
+- **`modules/`** holds the features. `base.nix` is unconditional: boot loader, networking, audio, Bluetooth, fonts, the primary user, a tmux service and command-line tools. `desktop.nix`, `dev.nix`, `apps.nix`, `printing.nix`, `laptop.nix` and `remote-access.nix` each act only when enabled. `default.nix` imports all of them with the DMS, Vicinae and Handy modules.
+- **`hosts/<name>/`** holds one machine: `default.nix` (kernel, hardware, enabled modules), `disk.nix` (disko layout) and `hardware-configuration.nix` (generated). `madthinkpad` is the only host.
+- **`pkgs/`** wraps shell scripts with their dependencies: `los`, `launcher-os-install` and `launcher-os-check` from `pkgs/`, and launch-or-focus, restart-app and the web app installer from `bin/`.
+- **`default/hypr/`** holds the Hyprland defaults, in Lua.
+- **`.githooks/` and `.github/workflows/`** run the check command.
+- **`install/`** is the Arch installer. Nothing in the flake uses it. It is still linted.
+
+## Domain Model
+
+- A **host** imports every **module** and enables some of them. It names one primary user, whom modules add to the groups they need.
+- A host declares one disk layout. madthinkpad has a 1G boot partition, 36G swap (the resume device), a 187G root and `/home` on the rest.
+- Building a host produces a **generation**.
+
+## Contracts
+
+- **Module options:** `launcher-os.user`, and `launcher-os.<name>.enable` for `desktop`, `dev`, `apps`, `printing`, `laptop` and `remoteAccess`.
+- **`/etc/launcher-os/hypr`:** `autostart.lua`, `env.lua`, `bindings.lua`, `bindings/wm.lua` and `bindings/media.lua`, loaded by the dotfiles.
+- **Commands the dotfiles and users call:** `los`, `launch-os-launch-or-focus.sh`, `launch-os-restart-app.sh` and `launcher-os-install-webapp`.
+- **F13** is sent by right Alt on the external keyboard. The dotfiles use it as a leader key.
+- **What the installer reads from a host:** `disko.devices.disk.main.device`, `launcher-os.user`, and the extra substituters and their keys, which the desktop module sets.
+- **Environment variables:** `LAUNCHER_OS_FLAKE` for `los`; `LAUNCHER_OS_REPO` and `LAUNCHER_OS_BRANCH` for the installer.
+
+## Invariants
+
+- **Hyprland, DMS, Vicinae and Handy do not follow the base nixpkgs.** Held by `flake.nix`; the lock file checker in CI is advisory for this reason.
+- **Graphics libraries come from Hyprland's nixpkgs** when the desktop is enabled. Held by `modules/desktop.nix`.
+- **The greeter and the shell use the same DMS package.** Held by `modules/desktop.nix`.
+- **A disabled module changes nothing.** Held by `lib.mkIf` in each module. The desktop module also turns off the Vicinae input server, which its upstream module enables by default.
+- **Hooks and CI run the same gates.** Both call `nix run .#check`.
+- **Every host evaluates.** Checked by `nix run .#check -- --full`.
+- **The flake has no `checks` output,** so `nix flake check` builds nothing.

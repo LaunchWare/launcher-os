@@ -1,0 +1,55 @@
+# Development environment
+
+Provides containers, a local database, language runtimes and coding agents on hosts with `launcher-os.dev.enable`.
+
+## Requirements
+
+### Requirement: Containers without sudo
+
+The system SHALL run Docker, with Compose and Buildx, and let the primary user use it without `sudo`.
+
+#### Scenario: Running a container
+
+- **Given** a logged-in primary user
+- **When** they run `docker run --rm hello-world`
+- **Then** the container runs
+
+### Requirement: Local PostgreSQL
+
+The system SHALL run PostgreSQL 18 with the primary user as a superuser over the local connection.
+
+#### Scenario: Creating a database
+
+- **Given** a logged-in primary user
+- **When** they run `createdb scratch`
+- **Then** the database is created without a password
+
+### Requirement: Precompiled runtimes run
+
+The system SHALL let dynamically linked programs built for other Linux distributions run, including the language runtimes mise installs.
+
+#### Scenario: A mise runtime
+
+- **Given** Node.js installed by mise
+- **When** the user runs `node`
+- **Then** it starts
+
+### Requirement: Native extensions compile
+
+The system SHALL provide a C compiler, make and pkg-config.
+
+#### Scenario: A module with C code
+
+- **Given** a project whose dependency compiles C code with no external library
+- **When** the user installs its dependencies
+- **Then** the C code is compiled
+
+### Requirement: Current coding agents
+
+The system SHALL install Claude Code and the pi coding agent from nixpkgs-unstable.
+
+#### Scenario: Updating an agent
+
+- **Given** a newer version is in nixpkgs-unstable
+- **When** that input is updated and the host is rebuilt
+- **Then** the newer version is installed

@@ -99,7 +99,7 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [ ] The host declares `/home` and `/mnt/storage` as kept
 - [ ] Every item marked "recreate" in the inventory is provided by a module or by the host
 - [ ] The owner can log in to madxp over SSH when its display is not working
-- [ ] madxp wakes from a network request, and the GPU recovery runs at boot before the greeter
+- [ ] The GPU recovery runs at boot before the greeter, and Wake-on-LAN is configured unless the GPU bug has ruled it out
 - [ ] Steam finds the existing library on `/mnt/storage`
 - [ ] The local language model answers a request, from a server built for NixOS rather than the one built on Arch
 
@@ -111,9 +111,9 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 **Blocked by:** none.
 
-**What happens:** the GPU, a Radeon AI PRO R9700, stops answering on the bus and the display is lost until a reboot. The captured log shows a stalled transfer engine and then `device lost from bus!`, with no sign of memory pressure. That log does not mention suspend, but the owner's later notes on the machine record hangs on resume: the PCIe link fails to retrain when the machine wakes. A card missing at boot is a related symptom, for which madxp has a script that retrains the link. The [archived note](../../archive/20261124-madxp-gpu-fault/07-madxp-gpu-fault.md) holds the evidence. **What should happen:** the GPU stays available under load and after resume.
+**What happens:** the GPU, a Radeon AI PRO R9700, stops answering on the bus and the display is lost until a reboot. The captured log shows a stalled transfer engine and then `device lost from bus!`, with no sign of memory pressure. That log does not mention suspend, but the owner's later notes on the machine record hangs on resume: the PCIe link fails to retrain when the machine wakes. The owner has seen those hangs only when waking the machine over the network. Whether the captured bus loss has the same cause is not known. A card missing at boot is a related symptom, for which madxp has a script that retrains the link. The [archived note](../../archive/20261124-madxp-gpu-fault/07-madxp-gpu-fault.md) holds the evidence. **What should happen:** the GPU stays available under load and after resume.
 
-**To reproduce:** intermittent, on resume from suspend.
+**To reproduce:** suspend madxp, then wake it with Wake-on-LAN. It is intermittent. Other ways of waking it have not shown the hang.
 
 **Already tried, each since reverted, with no result written down:** idle suspend instead of deep suspend (2026-08-25), limiting the PCIe link to generation 4 (2026-09-13), and turning off PCIe power saving (2026-09-13). The last note says to remove that setting if reseating the card fixes the fault.
 
@@ -121,6 +121,8 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 - [ ] Each failure is recorded with what was running and whether the machine had just resumed
 - [ ] The results of the earlier experiments are written down
+- [ ] Waking over the network and waking from the keyboard have been compared over repeated suspends
+- [ ] madxp wakes from a network request without hanging, or the owner has decided to do without Wake-on-LAN
 - [ ] The card has been reseated, and another slot and power supply tried where available
 - [ ] The kernel's device dump is saved at the next failure
 - [ ] The cause is identified, or hardware is ruled out and kernel versions and parameters are being compared

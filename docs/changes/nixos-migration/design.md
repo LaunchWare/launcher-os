@@ -4,9 +4,11 @@
 
 ## Durable Decisions
 
-- **Order:** nothing on madxp's internal drive is changed until the backup has been restored elsewhere and compared, and the preserving install has been rehearsed.
-- **Backup location:** `/mnt/storage`, a separate physical disk in madxp. The database dump, application encryption keys and credentials also get an encrypted copy off the machine.
-- **PostgreSQL:** restored from a dump into version 18. The Arch data directory is never reused.
+- **Order:** nothing on madxp's internal drive is changed until the backup has been compared with the original and test files restored from it, and the preserving install has been rehearsed.
+- **Backup location:** `/mnt/storage`, a separate physical disk in madxp. The credentials in `/home` also get an encrypted copy off the machine.
+- **Discarded, by the owner's decision:** the PostgreSQL databases, the Valkey data, all Docker data, Bluetooth pairings, Waydroid's data, SSH host keys and saved network connections. They are not backed up. Databases and containers start empty, devices are paired again, Waydroid is initialized again, and machines that connect to madxp see a new host key.
+- **Recreated after the cutover:** remote tunnels and the VPN client, set up again rather than copied.
+- **Moved into the madxp host:** Wake-on-LAN, and the script and service that recover a GPU missing at boot. Both were written by hand on the Arch system.
 - **Kernel on madxp:** a named series while the GPU fault is open. See [mainline kernel on madthinkpad](../../decisions/20261124-mainline-kernel-on-madthinkpad.md).
 - **Modules:** new features follow [one enable flag per module](../../decisions/20260922-one-enable-flag-per-module.md).
 - **Test seams:** the installer run against a virtual machine's disk; host evaluation through the quality gates.
@@ -29,16 +31,16 @@ The user's own timers and services that live with their projects in `/home` stay
 
 **Why:** the earlier list of data at risk was incomplete, and anything missed is lost when the root filesystem is formatted.
 
-Known so far, on the root filesystem: the PostgreSQL cluster, named Docker volumes, the Valkey data, hand-written system services and scripts, registrations with remote services, saved network connections, SSH host keys, Bluetooth pairings, and data of system-wide applications (VPN, Waydroid, Flatpak). Not yet examined: the list of databases, and anything only root can read.
+The items under Durable Decisions are settled, and the owner's cloud credentials were checked and are in `/home`. Steam keeps its per-game data with each library, on `/mnt/storage` and in `/home`. The root user's home directory was not opened; the owner has said that nothing in it is needed.
 
 #### Acceptance Criteria
 
-- [ ] Every directory on the root filesystem that holds state not owned by a package is listed, including those only root can read
-- [ ] Every database, Docker volume, and enabled system and user service is listed
-- [ ] Every explicitly installed package is mapped to a module, or marked as dropped
-- [ ] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
-- [ ] Every item is marked back up, recreate or discard, and the owner has approved the list
-- [ ] The detailed list is kept outside this public repository
+- [x] Every directory on the root filesystem that holds state not owned by a package is listed, except those only root can read, which the owner has chosen to discard
+- [x] Every enabled system and user service is listed
+- [x] Every explicitly installed package is mapped to a module, or marked as dropped
+- [x] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
+- [x] Every item is marked back up, recreate or discard, and the owner has approved the list
+- [x] The detailed list is kept outside this public repository
 
 **Tracker item:**
 
@@ -55,11 +57,9 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 #### Acceptance Criteria
 
 - [ ] The backup is on a different physical disk from the one being installed to
-- [ ] The database dump restores into a clean PostgreSQL 18, and its databases, roles and row counts match the original
-- [ ] Each Docker volume restores into a new volume with matching contents
-- [ ] The workflow application starts from its restored volume and can decrypt its stored credentials
+- [ ] Every item marked "back up" on the root filesystem has been restored to another location and matches the original
 - [ ] The copy of `/home` matches the original when compared by checksum
-- [ ] The dump, encryption keys and credentials have an encrypted copy off the machine, and it has been opened from another machine
+- [ ] The credentials in `/home` have an encrypted copy off the machine, and it has been opened from another machine
 
 **Spec changes applied:** none.
 
@@ -98,8 +98,10 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [ ] `madxp` evaluates in the quality gates and has been built in full
 - [ ] The host declares `/home` and `/mnt/storage` as kept
 - [ ] Every item marked "recreate" in the inventory is provided by a module or by the host
+- [ ] The owner can log in to madxp over SSH when its display is not working
+- [ ] The GPU recovery runs at boot before the greeter, and Wake-on-LAN is configured unless the GPU bug has ruled it out
 - [ ] Steam finds the existing library on `/mnt/storage`
-- [ ] The local language model answers a request
+- [ ] The local language model answers a request, from a server built for NixOS rather than the one built on Arch
 
 **Spec changes applied:** the ADDED requirements in gaming and local language model.
 
@@ -109,13 +111,18 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 **Blocked by:** none.
 
-**What happens:** the GPU, a Radeon AI PRO R9700, stops answering on the bus and the display is lost until a reboot. The captured log shows a stalled transfer engine and then `device lost from bus!`. It shows no sign of memory pressure or of suspend. A card missing at boot is a related symptom, for which madxp has a script that retrains the link. The [archived note](../../archive/20261124-madxp-gpu-fault/07-madxp-gpu-fault.md) holds the evidence. **What should happen:** the GPU stays available under load and after resume.
+**What happens:** the GPU, a Radeon AI PRO R9700, stops answering on the bus and the display is lost until a reboot. The captured log shows a stalled transfer engine and then `device lost from bus!`, with no sign of memory pressure. That log does not mention suspend, but the owner's later notes on the machine record hangs on resume: the PCIe link fails to retrain when the machine wakes. The owner has seen those hangs only when waking the machine over the network. Whether the captured bus loss has the same cause is not known. A card missing at boot is a related symptom, for which madxp has a script that retrains the link. The [archived note](../../archive/20261124-madxp-gpu-fault/07-madxp-gpu-fault.md) holds the evidence. **What should happen:** the GPU stays available under load and after resume.
 
-**To reproduce:** not known. One failure was captured.
+**To reproduce:** suspend madxp, then wake it with Wake-on-LAN. It is intermittent. Other ways of waking it have not shown the hang.
+
+**Already tried, each since reverted, with no result written down:** idle suspend instead of deep suspend (2026-08-25), limiting the PCIe link to generation 4 (2026-09-13), and turning off PCIe power saving (2026-09-13). The last note says to remove that setting if reseating the card fixes the fault.
 
 #### Acceptance Criteria
 
 - [ ] Each failure is recorded with what was running and whether the machine had just resumed
+- [ ] The results of the earlier experiments are written down
+- [ ] Waking over the network and waking from the keyboard have been compared over repeated suspends
+- [ ] madxp wakes from a network request without hanging, or the owner has decided to do without Wake-on-LAN
 - [ ] The card has been reseated, and another slot and power supply tried where available
 - [ ] The kernel's device dump is saved at the next failure
 - [ ] The cause is identified, or hardware is ruled out and kernel versions and parameters are being compared
@@ -137,7 +144,6 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 - [ ] Services that write data are stopped and the backup is refreshed and verified before the install starts
 - [ ] `/home` and `/mnt/storage` are unchanged after the install
-- [ ] The databases and Docker volumes are restored and match the backup
 - [ ] Every "back up" item in the inventory is confirmed present
 - [ ] The backup is kept until the owner says it can go
 

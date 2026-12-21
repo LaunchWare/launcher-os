@@ -10,7 +10,7 @@
 
 Both machines run this flake. The laptop, madthinkpad, already does: it works well and is at parity with the desktop. The desktop, madxp, still runs Arch.
 
-The primary concern is data loss. madxp holds a working database, application data in Docker volumes and system credentials on its root filesystem, and about 300 GB of work and personal files in `/home` on the same drive. The migration succeeds only if nothing the owner needs is lost.
+The primary concern is data loss. madxp holds about 300 GB of work and personal files, including credentials, in `/home`. The root filesystem that will be formatted is on the same drive. The migration succeeds only if nothing the owner needs is lost.
 
 ## What This Change Is
 
@@ -22,6 +22,7 @@ The primary concern is data loss. madxp holds a working database, application da
 
 - Reinstalling or repartitioning madthinkpad.
 - A general backup system for either machine.
+- Keeping the PostgreSQL databases, Valkey data, Docker data, Bluetooth pairings, Waydroid data, SSH host keys or saved network connections. The owner does not need them.
 - Cleaning old Arch files out of `~/.config` and `~/.local/state`. They come along.
 - Moving to the next NixOS release. That follows once both machines are migrated.
 - Game streaming from madxp. It waits for the GPU fault to be settled.
@@ -65,8 +66,7 @@ AMD graphics, gaming with the existing Steam library, a local language model, an
 ## Technical Notes
 
 - `/` and `/home` are partitions of one drive. The installer erases whole disks, so it must not be run for madxp until it can preserve a partition.
-- NixOS and Arch keep PostgreSQL data in different places with different locale defaults, so the database is restored from a dump, never by reusing the data directory.
-- madxp's GPU has dropped off the PCIe bus. The leading explanation is power or hardware. If hardware is ruled out, madxp needs a named kernel series so that kernel versions can be compared.
+- madxp's GPU has dropped off the PCIe bus, and the machine has hung when woken over the network. The cause is not settled; hardware is checked first. If hardware is ruled out, madxp needs a named kernel series so that kernel versions can be compared.
 - This repository is public. The inventory names kinds of items; credentials, and the detailed list, stay out of it.
 
 ## Milestones

@@ -1,0 +1,159 @@
+# Design: NixOS migration
+
+> Change: `nixos-migration`. PRD: [prd.md](prd.md). Spec changes: [spec-changes.md](spec-changes.md).
+
+## Durable Decisions
+
+- **Order:** nothing on madxp's internal drive is changed until the backup has been restored elsewhere and compared, and the preserving install has been rehearsed.
+- **Backup location:** `/mnt/storage`, a separate physical disk in madxp. The database dump, application encryption keys and credentials also get an encrypted copy off the machine.
+- **PostgreSQL:** restored from a dump into version 18. The Arch data directory is never reused.
+- **Kernel on madxp:** a named series while the GPU fault is open. See [mainline kernel on madthinkpad](../../decisions/20261124-mainline-kernel-on-madthinkpad.md).
+- **Modules:** new features follow [one enable flag per module](../../decisions/20260922-one-enable-flag-per-module.md).
+- **Test seams:** the installer run against a virtual machine's disk; host evaluation through the quality gates.
+
+## Target Design
+
+- **Host `madxp`:** AMD graphics, user ID 1000, `/mnt/storage` mounted in place.
+- **Disk layout on madxp:** the boot partition is reused, the 114G root is formatted, and the 362G `/home` and the `/mnt/storage` disk are mounted as they are. Where swap goes is open: the drive has no free space, and today madxp swaps to compressed memory only.
+- **Module `gaming`:** Steam, using the library on `/mnt/storage`.
+- **Module `localLlm`:** the model server's package, its socket-activated user service and the model path.
+- **Installer:** gains a mode that formats only the partitions a host marks for it. Whole-disk erasure remains for hosts that declare it.
+
+The user's own timers and services that live with their projects in `/home` stay there.
+
+## Stories
+
+### Chore: Inventory madxp's state
+
+**Blocked by:** none.
+
+**Why:** the earlier list of data at risk was incomplete, and anything missed is lost when the root filesystem is formatted.
+
+Known so far, on the root filesystem: the PostgreSQL cluster, named Docker volumes, the Valkey data, hand-written system services and scripts, registrations with remote services, saved network connections, SSH host keys, Bluetooth pairings, and data of system-wide applications (VPN, Waydroid, Flatpak). Not yet examined: the list of databases, and anything only root can read.
+
+#### Acceptance Criteria
+
+- [ ] Every directory on the root filesystem that holds state not owned by a package is listed, including those only root can read
+- [ ] Every database, Docker volume, and enabled system and user service is listed
+- [ ] Every explicitly installed package is mapped to a module, or marked as dropped
+- [ ] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
+- [ ] Every item is marked back up, recreate or discard, and the owner has approved the list
+- [ ] The detailed list is kept outside this public repository
+
+**Tracker item:**
+
+### User story: Back up madxp and prove it restores
+
+**Blocked by:** Inventory madxp's state.
+
+**As a** machine owner\
+**I want to** have a backup that I have seen restored\
+**So that** formatting the system cannot lose my data
+
+Covers everything marked "back up", and a copy of `/home` as protection against a mistake during the install. The backup is refreshed just before the cutover.
+
+#### Acceptance Criteria
+
+- [ ] The backup is on a different physical disk from the one being installed to
+- [ ] The database dump restores into a clean PostgreSQL 18, and its databases, roles and row counts match the original
+- [ ] Each Docker volume restores into a new volume with matching contents
+- [ ] The workflow application starts from its restored volume and can decrypt its stored credentials
+- [ ] The copy of `/home` matches the original when compared by checksum
+- [ ] The dump, encryption keys and credentials have an encrypted copy off the machine, and it has been opened from another machine
+
+**Spec changes applied:** none.
+
+**Tracker item:**
+
+### User story: Install without erasing home
+
+**Blocked by:** none.
+
+**As a** machine owner\
+**I want to** install a host while keeping its `/home` partition\
+**So that** a reinstall does not put my files at risk
+
+#### Acceptance Criteria
+
+- [ ] A host can declare which partitions are kept
+- [ ] The installer lists what it will format and what it will keep before asking for confirmation
+- [ ] It stops before changing anything if a partition to be kept is missing or is not the expected filesystem
+- [ ] After a rehearsal on a virtual machine with files in `/home`, their contents, owners and permissions are unchanged
+- [ ] Installing a host that declares a whole-disk layout works as before
+
+**Spec changes applied:** MODIFIED Whole-disk install, ADDED Kept partitions, both in machine install.
+
+**Tracker item:**
+
+### User story: Describe madxp in the flake
+
+**Blocked by:** Inventory madxp's state.
+
+**As a** machine owner\
+**I want to** have madxp's configuration built before I need it\
+**So that** the cutover installs a system that is known to be complete
+
+#### Acceptance Criteria
+
+- [ ] `madxp` evaluates in the quality gates and has been built in full
+- [ ] The host declares `/home` and `/mnt/storage` as kept
+- [ ] Every item marked "recreate" in the inventory is provided by a module or by the host
+- [ ] Steam finds the existing library on `/mnt/storage`
+- [ ] The local language model answers a request
+
+**Spec changes applied:** the ADDED requirements in gaming and local language model.
+
+**Tracker item:**
+
+### Bug: madxp's GPU drops off the PCIe bus
+
+**Blocked by:** none.
+
+**What happens:** the GPU, a Radeon AI PRO R9700, stops answering on the bus and the display is lost until a reboot. The captured log shows a stalled transfer engine and then `device lost from bus!`. It shows no sign of memory pressure or of suspend. A card missing at boot is a related symptom, for which madxp has a script that retrains the link. The [archived note](../../archive/20261124-madxp-gpu-fault/07-madxp-gpu-fault.md) holds the evidence. **What should happen:** the GPU stays available under load and after resume.
+
+**To reproduce:** not known. One failure was captured.
+
+#### Acceptance Criteria
+
+- [ ] Each failure is recorded with what was running and whether the machine had just resumed
+- [ ] The card has been reseated, and another slot and power supply tried where available
+- [ ] The kernel's device dump is saved at the next failure
+- [ ] The cause is identified, or hardware is ruled out and kernel versions and parameters are being compared
+- [ ] The owner has decided whether madxp can be cut over with the fault still open
+
+**Spec changes applied:** none.
+
+**Tracker item:**
+
+### User story: Cut madxp over
+
+**Blocked by:** Back up madxp and prove it restores; Install without erasing home; Describe madxp in the flake.
+
+**As a** machine owner\
+**I want to** move madxp to NixOS with my data in place\
+**So that** both machines are changed the same way
+
+#### Acceptance Criteria
+
+- [ ] Services that write data are stopped and the backup is refreshed and verified before the install starts
+- [ ] `/home` and `/mnt/storage` are unchanged after the install
+- [ ] The databases and Docker volumes are restored and match the backup
+- [ ] Every "back up" item in the inventory is confirmed present
+- [ ] The backup is kept until the owner says it can go
+
+**Spec changes applied:** none.
+
+**Tracker item:**
+
+### Chore: Delete the Arch installer
+
+**Blocked by:** Cut madxp over.
+
+**Why:** no machine uses it, and it is easy to mistake for the current installer.
+
+#### Acceptance Criteria
+
+- [ ] `install/` is gone, along with its lint rule in the quality gates
+- [ ] No document or script refers to it
+
+**Tracker item:**

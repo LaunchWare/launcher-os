@@ -31,12 +31,12 @@ The user's own timers and services that live with their projects in `/home` stay
 
 **Why:** the earlier list of data at risk was incomplete, and anything missed is lost when the root filesystem is formatted.
 
-The items under Durable Decisions are settled, and the owner's cloud credentials were checked and are in `/home`. Steam keeps its per-game data with each library, on `/mnt/storage` and in `/home`. What remains is anything only root can read.
+The items under Durable Decisions are settled, and the owner's cloud credentials were checked and are in `/home`. Steam keeps its per-game data with each library, on `/mnt/storage` and in `/home`. The root user's home directory was not opened; the owner has said that nothing in it is needed.
 
 #### Acceptance Criteria
 
-- [ ] Every directory on the root filesystem that holds state not owned by a package is listed, including those only root can read
-- [ ] Every enabled system and user service is listed
+- [x] Every directory on the root filesystem that holds state not owned by a package is listed, except those only root can read, which the owner has chosen to discard
+- [x] Every enabled system and user service is listed
 - [x] Every explicitly installed package is mapped to a module, or marked as dropped
 - [x] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
 - [ ] Every item is marked back up, recreate or discard, and the owner has approved the list
@@ -111,13 +111,16 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 **Blocked by:** none.
 
-**What happens:** the GPU, a Radeon AI PRO R9700, stops answering on the bus and the display is lost until a reboot. The captured log shows a stalled transfer engine and then `device lost from bus!`. It shows no sign of memory pressure or of suspend. A card missing at boot is a related symptom, for which madxp has a script that retrains the link. The [archived note](../../archive/20261124-madxp-gpu-fault/07-madxp-gpu-fault.md) holds the evidence. **What should happen:** the GPU stays available under load and after resume.
+**What happens:** the GPU, a Radeon AI PRO R9700, stops answering on the bus and the display is lost until a reboot. The captured log shows a stalled transfer engine and then `device lost from bus!`, with no sign of memory pressure. That log does not mention suspend, but the owner's later notes on the machine record hangs on resume: the PCIe link fails to retrain when the machine wakes. A card missing at boot is a related symptom, for which madxp has a script that retrains the link. The [archived note](../../archive/20261124-madxp-gpu-fault/07-madxp-gpu-fault.md) holds the evidence. **What should happen:** the GPU stays available under load and after resume.
 
-**To reproduce:** not known. One failure was captured.
+**To reproduce:** intermittent, on resume from suspend.
+
+**Already tried, each since reverted, with no result written down:** idle suspend instead of deep suspend (2026-08-25), limiting the PCIe link to generation 4 (2026-09-13), and turning off PCIe power saving (2026-09-13). The last note says to remove that setting if reseating the card fixes the fault.
 
 #### Acceptance Criteria
 
 - [ ] Each failure is recorded with what was running and whether the machine had just resumed
+- [ ] The results of the earlier experiments are written down
 - [ ] The card has been reseated, and another slot and power supply tried where available
 - [ ] The kernel's device dump is saved at the next failure
 - [ ] The cause is identified, or hardware is ruled out and kernel versions and parameters are being compared

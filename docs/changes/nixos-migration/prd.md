@@ -66,7 +66,7 @@ AMD graphics, gaming with the existing Steam library, a local language model, an
 ## Technical Notes
 
 - `/` and `/home` are partitions of one drive. The installer erases whole disks, so it must not be run for madxp until it can preserve a partition.
-- madxp's GPU has dropped off the PCIe bus. The leading explanation is power or hardware. If hardware is ruled out, madxp needs a named kernel series so that kernel versions can be compared.
+- madxp's GPU has dropped off the PCIe bus, and the machine has hung on resume from suspend. The cause is not settled; hardware is checked first. If hardware is ruled out, madxp needs a named kernel series so that kernel versions can be compared.
 - This repository is public. The inventory names kinds of items; credentials, and the detailed list, stay out of it.
 
 ## Milestones

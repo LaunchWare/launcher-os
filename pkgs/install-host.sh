@@ -86,7 +86,16 @@ fi
 nixos-generate-config --no-filesystems --root /mnt --show-hardware-config \
   > "$src/hosts/$host/hardware-configuration.nix"
 
-dest="/mnt/home/$user/work/launcher-os"
+# A home directory that is already there belongs to its user: nothing is written
+# to it, and nothing in it changes owner.
+home="/mnt/home/$user"
+if [[ -e "$home" ]]; then
+  existing_home=1
+  dest=/mnt/etc/nixos/launcher-os
+else
+  existing_home=0
+  dest="$home/work/launcher-os"
+fi
 mkdir -p "$(dirname "$dest")"
 cp -a "$src" "$dest"
 
@@ -96,7 +105,14 @@ nixos-install --no-root-passwd "$@" \
 
 echo "Set the password for $user:"
 nixos-enter --root /mnt -c "passwd $user"
-nixos-enter --root /mnt -c "chown -R $user:users /home/$user"
+if [[ "$existing_home" -eq 0 ]]; then
+  nixos-enter --root /mnt -c "chown -R $user:users /home/$user"
+fi
 
 echo
-echo "Installed $host. Reboot, log in, then run: los bootstrap <dotfiles-repo-url>"
+if [[ "$existing_home" -eq 0 ]]; then
+  echo "Installed $host. Reboot, log in, then run: los bootstrap <dotfiles-repo-url>"
+else
+  echo "Installed $host, and left /home/$user as it was. Reboot and log in."
+  echo "The hardware configuration to commit is in ${dest#/mnt}/hosts/$host."
+fi

@@ -120,6 +120,7 @@ let
           ];
         };
       testScript = ''
+
         def install(answer="${name}", settings="${host.installSettings}"):
             """Run the installer, answering its questions. Returns its exit code and output."""
             machine.succeed("rm -rf /tmp/src && mkdir -p /tmp/src/hosts/${name} && echo marker > /tmp/src/marker")
@@ -175,6 +176,8 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
   '')
 
   (installerTest "kepthome" keptHome ''
+    from difflib import unified_diff
+
     def refuses(reason, settings="${keptHome.installSettings}"):
         """The installer gives this reason, and writes nothing to the disk."""
         written = "sync; udevadm settle; awk '{print $7}' /sys/block/vdb/stat"
@@ -213,18 +216,38 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
         )
         refuses("is listed more than once", settings="/tmp/twice.json")
 
+    def record(home):
+        """Everything about the files under a directory, to compare before and after."""
+        return machine.succeed(
+            f"cd {home} && find . -printf '%p|%y|%U:%G|%m|%s|%T@|%i|%n|%l\\n' | sort"
+            # NixOS sets the owner of a user's home directory each time it starts, even
+            # to what it already is, so the change time of that one directory moves.
+            " && find . ! -path ./alice -printf '%p|%C@\\n' | sort"
+            " && find . -type f -exec sha256sum {} + | sort"
+            " && getfacl -Rnp . && getfattr -Rhd -m - ."
+        )
+
     with subtest("an earlier system with files in /home"):
         machine.succeed(
             "mkdir -p /old/root /old/boot /old/home",
             "mount /dev/vdb1 /old/boot && mount /dev/vdb2 /old/root && mount /dev/vdb3 /old/home",
             "mkdir -p /old/boot/EFI/arch && echo loader > /old/boot/EFI/arch/old.efi",
             "echo old > /old/root/old-system",
-            "mkdir -p /old/home/alice/docs && echo precious > /old/home/alice/docs/file",
-            "umount /old/boot /old/root /old/home",
+            "mkdir -p /old/home/alice/docs /old/home/alice/work/launcher-os && cd /old/home/alice"
+            " && echo precious > docs/file && ln docs/file docs/hardlink && ln -s /nowhere docs/dangling"
+            " && echo mine > work/launcher-os/uncommitted && echo secret > key && touch 'docs/a name with spaces'"
+            " && chown -Rh 1000:1000 . && chmod 700 . && chmod 600 key"
+            " && echo other > docs/not-alices && chown 1234:5678 docs/not-alices && chmod 4755 docs/not-alices"
+            " && setfacl -m u:1234:r docs/file && setfattr -n user.note -v kept key"
+            " && touch -d 2001-02-03 docs/file",
+            "umount /old/boot /old/root",
         )
 
     with subtest("formats only the root partition"):
         table = machine.succeed("sgdisk -p /dev/vdb")
+        home = record("/old/home")
+        assert "uncommitted" in home and "1234:5678|4755" in home and "user.note" in home, home
+        machine.succeed("umount /old/home")
         status, output = install()
         assert status == 0, output
         erased, kept = output.split("It will KEEP")
@@ -234,6 +257,12 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
         assert machine.succeed("sgdisk -p /dev/vdb") == table
         machine.succeed("test ! -e /mnt/old-system")
         machine.succeed("grep -q loader /mnt/boot/EFI/arch/old.efi")
-        machine.succeed("grep -q precious /mnt/home/alice/docs/file")
+        after = record("/mnt/home")
+        assert after == home, "\n".join(unified_diff(home.splitlines(), after.splitlines(), lineterm=""))
+
+    with subtest("puts its own checkout outside the home directory"):
+        machine.succeed("grep -q marker /mnt/etc/nixos/launcher-os/marker")
+        machine.succeed("test -s /mnt/etc/nixos/launcher-os/hosts/kepthome/hardware-configuration.nix")
+        assert "/etc/nixos/launcher-os" in output, output
   '')
 ]

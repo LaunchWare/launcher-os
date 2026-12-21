@@ -22,6 +22,22 @@ For a host that keeps no partitions, the system SHALL erase every partition on t
 - **When** the user confirms
 - **Then** all of them are destroyed, including any `/home`
 
+### MODIFIED Requirement: Hardware configuration recorded
+
+The system SHALL generate the hardware configuration on the machine and save it in a checkout of the repository on the installed system: at `~/work/launcher-os` for a new home directory, or at `/etc/nixos/launcher-os` when the user's home directory already exists.
+
+#### Scenario: After an install
+
+- **Given** an install that created the user's home directory has finished
+- **When** the user logs in
+- **Then** `~/work/launcher-os` holds the repository with the generated `hardware-configuration.nix`
+
+#### Scenario: The home directory was kept
+
+- **Given** a kept `/home` where the user already has a `~/work/launcher-os`
+- **When** the install has finished
+- **Then** that checkout is unchanged, and the generated file is in the one under `/etc/nixos/launcher-os`
+
 ### ADDED Requirement: Kept partitions
 
 For a host that chooses its partitions, the system SHALL format only the ones the host lists to format, and SHALL list what it will format and what it will keep before asking for confirmation. It SHALL NOT change the partition table. Files on a kept partition stay as they are, except that NixOS adds its boot files to a kept `/boot`.
@@ -47,6 +63,16 @@ The system SHALL stop before changing anything if a partition a host lists is mi
 - **Given** a host that keeps `/home`, and a disk without that partition
 - **When** the installer runs
 - **Then** it exits with an error and the disk is unchanged
+
+### ADDED Requirement: Existing home left alone
+
+The system SHALL NOT write to a home directory that already exists on a kept partition, and SHALL NOT change the owner or permissions of anything in it. NixOS gives the home directory itself to its user's group, so the host SHALL name the group the files already belong to.
+
+#### Scenario: Files of several owners
+
+- **Given** a kept `/home` with files that belong to different users and groups
+- **When** the install has finished
+- **Then** every file has the same contents, owner, permissions and times as before
 
 ## capabilities/quality-gates.md
 

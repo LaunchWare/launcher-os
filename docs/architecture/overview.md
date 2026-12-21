@@ -52,5 +52,6 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **The greeter and the shell use the same DMS package.** Held by `modules/desktop.nix`.
 - **A disabled module changes nothing.** Held by `lib.mkIf` in each module. The desktop module also turns off the Vicinae input server, which its upstream module enables by default.
 - **Hooks and CI run the same gates.** Both call `nix run .#check`.
+- **The installer writes nothing to a home directory that already exists.** Checked by the installer test.
 - **Every host evaluates.** Checked by `nix run .#check -- --full`.
 - **The flake has no `checks` output,** so `nix flake check` builds nothing.

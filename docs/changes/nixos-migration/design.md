@@ -39,7 +39,7 @@ The items under Durable Decisions are settled, and the owner's cloud credentials
 - [x] Every enabled system and user service is listed
 - [x] Every explicitly installed package is mapped to a module, or marked as dropped
 - [x] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
-- [ ] Every item is marked back up, recreate or discard, and the owner has approved the list
+- [x] Every item is marked back up, recreate or discard, and the owner has approved the list
 - [x] The detailed list is kept outside this public repository
 
 **Tracker item:**

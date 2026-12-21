@@ -116,15 +116,16 @@ let
             pkgs.attr
             pkgs.dosfstools
             pkgs.gptfdisk
+            pkgs.jq
           ];
         };
       testScript = ''
-        def install(answer="${name}"):
+        def install(answer="${name}", settings="${host.installSettings}"):
             """Run the installer, answering its questions. Returns its exit code and output."""
             machine.succeed("rm -rf /tmp/src && mkdir -p /tmp/src/hosts/${name} && echo marker > /tmp/src/marker")
             return machine.execute(
                 f"printf '%s\\nsecret\\nsecret\\n' '{answer}' | "
-                "launcher-os-install-host ${host.installSettings} /tmp/src --system ${host.toplevel} "
+                f"launcher-os-install-host {settings} /tmp/src --system ${host.toplevel} "
                 "--no-channel-copy --option substituters ''' 2>&1",
                 timeout=600,
             )
@@ -174,11 +175,46 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
   '')
 
   (installerTest "kepthome" keptHome ''
+    def refuses(reason, settings="${keptHome.installSettings}"):
+        """The installer gives this reason, and writes nothing to the disk."""
+        written = "sync; udevadm settle; awk '{print $7}' /sys/block/vdb/stat"
+        before = machine.succeed(written)
+        status, output = install(settings=settings)
+        assert status != 0, output
+        assert reason in output and "Nothing was changed." in output, output
+        assert machine.succeed(written) == before, "the disk was written to"
+
+    machine.succeed(
+        "sgdisk -n1:0:+500M -t1:EF00 -u1:${uuid 1} -n2:0:+4G -u2:${uuid 2} -n3:0:0 -u3:${uuid 3} /dev/vdb",
+        "udevadm settle",
+        "mkfs.vfat /dev/vdb1 && mkfs.ext4 -q -L oldroot /dev/vdb2",
+    )
+
+    with subtest("refuses a kept partition with the wrong filesystem"):
+        refuses("/home should hold ext4, but holds no known filesystem")
+        machine.succeed("mkfs.vfat /dev/vdb3")
+        refuses("/home should hold ext4, but holds vfat")
+        machine.succeed("wipefs -qa /dev/vdb3 && mkfs.ext4 -q -L home /dev/vdb3")
+
+    with subtest("refuses a missing partition"):
+        machine.succeed("sgdisk -u3:${uuid 9} /dev/vdb && udevadm settle")
+        refuses("the partition for /home is missing")
+        machine.succeed("sgdisk -u3:${uuid 3} /dev/vdb && udevadm settle")
+
+    with subtest("refuses a partition that is in use"):
+        machine.succeed("mkdir -p /used && mount -o ro /dev/vdb3 /used")
+        refuses("is in use")
+        machine.succeed("umount /used")
+
+    with subtest("refuses one partition listed twice"):
+        machine.succeed(
+            "jq '.keep |= map(if .mountPoint == \"/home\" then .device = \"/dev/disk/by-partuuid/${uuid 2}\" else . end)' "
+            "${keptHome.installSettings} > /tmp/twice.json"
+        )
+        refuses("is listed more than once", settings="/tmp/twice.json")
+
     with subtest("an earlier system with files in /home"):
         machine.succeed(
-            "sgdisk -n1:0:+500M -t1:EF00 -u1:${uuid 1} -n2:0:+4G -u2:${uuid 2} -n3:0:0 -u3:${uuid 3} /dev/vdb",
-            "udevadm settle",
-            "mkfs.vfat /dev/vdb1 && mkfs.ext4 -q -L oldroot /dev/vdb2 && mkfs.ext4 -q -L home /dev/vdb3",
             "mkdir -p /old/root /old/boot /old/home",
             "mount /dev/vdb1 /old/boot && mount /dev/vdb2 /old/root && mount /dev/vdb3 /old/home",
             "mkdir -p /old/boot/EFI/arch && echo loader > /old/boot/EFI/arch/old.efi",

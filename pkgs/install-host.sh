@@ -19,6 +19,29 @@ show() {
   done < <(partitions "$1")
 }
 
+refuse() {
+  echo "Cannot install $host: $1. Nothing was changed." >&2
+  exit 1
+}
+
+check_partitions() {
+  local seen=" "
+  while IFS=$'\t' read -r mount_point device _; do
+    [[ -b "$device" ]] || refuse "the partition for $mount_point is missing ($device)"
+    device=$(realpath "$device")
+    [[ "$seen" != *" $device "* ]] || refuse "$device is listed more than once"
+    seen+="$device "
+    [[ -z "$(lsblk -no MOUNTPOINTS "$device" | tr -d '[:space:]')" ]] ||
+      refuse "$device, for $mount_point, is in use; unmount it first"
+  done < <(partitions format; partitions keep)
+
+  while IFS=$'\t' read -r mount_point device fs_type _; do
+    found=$(blkid -p -o value -s TYPE "$device" || true)
+    [[ "$found" == "$fs_type" ]] ||
+      refuse "$mount_point should hold $fs_type, but holds ${found:-no known filesystem} ($device)"
+  done < <(partitions keep)
+}
+
 format_and_mount() {
   while IFS=$'\t' read -r _ device fs_type _; do
     case "$fs_type" in
@@ -35,6 +58,7 @@ format_and_mount() {
 
 echo
 if [[ -n "$(partitions format)" ]]; then
+  check_partitions
   echo "Installing $host will ERASE these partitions:"
   show format
   echo

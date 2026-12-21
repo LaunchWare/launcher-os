@@ -77,7 +77,7 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 - [x] A host can declare which partitions are kept
 - [x] The installer lists what it will format and what it will keep before asking for confirmation
-- [ ] It stops before changing anything if a partition to be kept is missing or is not the expected filesystem
+- [x] It stops before changing anything if a partition to be kept is missing or is not the expected filesystem
 - [ ] After a rehearsal on a virtual machine with files in `/home`, their contents, owners and permissions are unchanged
 - [x] Installing a host that declares a whole-disk layout works as before
 

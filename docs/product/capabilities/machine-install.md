@@ -107,3 +107,13 @@ For a host that chooses its partitions, the system SHALL format only the ones th
 - **Given** a host that keeps `/boot`, where another system has its boot files
 - **When** the user confirms the install
 - **Then** those files are still there beside the ones NixOS adds
+
+### Requirement: Unexpected disks refused
+
+The system SHALL stop before changing anything if a partition a host lists is missing or mounted, if a kept partition has another filesystem than the host expects, or if two entries are the same partition.
+
+#### Scenario: The kept partition is not there
+
+- **Given** a host that keeps `/home`, and a disk without that partition
+- **When** the installer runs
+- **Then** it exits with an error and the disk is unchanged

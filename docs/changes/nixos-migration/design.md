@@ -31,16 +31,16 @@ The user's own timers and services that live with their projects in `/home` stay
 
 **Why:** the earlier list of data at risk was incomplete, and anything missed is lost when the root filesystem is formatted.
 
-The items under Durable Decisions are settled, and the owner's cloud credentials were checked and are in `/home`. What remains is the package list, where Steam keeps its per-game data, and anything only root can read.
+The items under Durable Decisions are settled, and the owner's cloud credentials were checked and are in `/home`. Steam keeps its per-game data with each library, on `/mnt/storage` and in `/home`. What remains is anything only root can read.
 
 #### Acceptance Criteria
 
 - [ ] Every directory on the root filesystem that holds state not owned by a package is listed, including those only root can read
 - [ ] Every enabled system and user service is listed
-- [ ] Every explicitly installed package is mapped to a module, or marked as dropped
-- [ ] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
+- [x] Every explicitly installed package is mapped to a module, or marked as dropped
+- [x] It is known whether Steam's per-game data is on `/mnt/storage` or in `/home`
 - [ ] Every item is marked back up, recreate or discard, and the owner has approved the list
-- [ ] The detailed list is kept outside this public repository
+- [x] The detailed list is kept outside this public repository
 
 **Tracker item:**
 
@@ -98,9 +98,10 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [ ] `madxp` evaluates in the quality gates and has been built in full
 - [ ] The host declares `/home` and `/mnt/storage` as kept
 - [ ] Every item marked "recreate" in the inventory is provided by a module or by the host
+- [ ] The owner can log in to madxp over SSH when its display is not working
 - [ ] madxp wakes from a network request, and the GPU recovery runs at boot before the greeter
 - [ ] Steam finds the existing library on `/mnt/storage`
-- [ ] The local language model answers a request
+- [ ] The local language model answers a request, from a server built for NixOS rather than the one built on Arch
 
 **Spec changes applied:** the ADDED requirements in gaming and local language model.
 

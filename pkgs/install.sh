@@ -1,6 +1,6 @@
 host="${1:-}"
 repo="${LAUNCHER_OS_REPO:-https://github.com/LaunchWare/launcher-os.git}"
-branch="${LAUNCHER_OS_BRANCH:-nix-migration}"
+branch="${LAUNCHER_OS_BRANCH:-main}"
 src=/tmp/launcher-os
 
 if [[ -z "$host" ]]; then

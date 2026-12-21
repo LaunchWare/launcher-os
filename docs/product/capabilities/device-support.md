@@ -1,0 +1,67 @@
+# Device support
+
+Makes audio, Bluetooth, printers, scanners, laptop power and remote network access work on a host.
+
+Audio, Bluetooth and networking are on every host. The rest is turned on per host.
+
+## Requirements
+
+### Requirement: Audio
+
+The system SHALL play and record audio for applications that use PipeWire, PulseAudio, ALSA or JACK.
+
+#### Scenario: A PulseAudio application
+
+- **Given** an application that only supports PulseAudio
+- **When** it plays sound
+- **Then** the sound is heard
+
+### Requirement: Bluetooth with battery levels
+
+The system SHALL turn Bluetooth on at boot and report the battery level of devices that provide it.
+
+#### Scenario: A headset
+
+- **Given** a connected headset that reports its battery
+- **When** the user opens the device list
+- **Then** its battery level is available to the shell
+
+### Requirement: Printing and scanning
+
+With `launcher-os.printing.enable`, the system SHALL print, and scan with supported scanners including Brother models, without `sudo`.
+
+#### Scenario: Scanning
+
+- **Given** a configured Brother scanner
+- **When** the primary user opens the scanning application
+- **Then** they can scan
+
+### Requirement: Responsive on battery
+
+With `launcher-os.laptop.enable`, the system SHALL favour performance on battery for short bursts, with turbo available and Wi-Fi power saving off.
+
+#### Scenario: Unplugged
+
+- **Given** a laptop running on battery
+- **When** the user starts a short, demanding task
+- **Then** the processor may use turbo
+
+### Requirement: Hibernate
+
+A host with a declared resume device SHALL be able to hibernate and restore the session. madthinkpad declares one.
+
+#### Scenario: Overnight
+
+- **Given** madthinkpad with open applications
+- **When** the user runs `systemctl hibernate` and later powers it on
+- **Then** the session is restored
+
+### Requirement: Remote network access
+
+With `launcher-os.remoteAccess.enable`, the system SHALL run the Cloudflare One client. The device SHALL be enrolled by hand once, because enrollment signs in through a browser.
+
+#### Scenario: First use
+
+- **Given** a host that was just switched
+- **When** the user runs `warp-cli registration new <team-name>` and signs in
+- **Then** the device is enrolled

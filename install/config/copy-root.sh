@@ -17,7 +17,7 @@ config_copy_root() {
     run_command "sudo mkdir -p '$LAUNCHER_OS_ROOT'" "Failed to create target directory"
 
     log_progress "Copying project files (excluding git files)..."
-    run_command "sudo rsync -av --exclude='.git*' --exclude='digital-brain' '$project_root/' '$LAUNCHER_OS_ROOT/'" "Failed to copy project files"
+    run_command "sudo rsync -av --exclude='.git*' --exclude='docs' '$project_root/' '$LAUNCHER_OS_ROOT/'" "Failed to copy project files"
 
     log_success "Project files copied successfully to $LAUNCHER_OS_ROOT"
     return 0

@@ -13,9 +13,32 @@ user=$(setting .user)
 # empty for a host that takes the whole disk.
 partitions() { jq -r --arg list "$1" '.[$list][] | [.mountPoint, .device, .fsType, .mountOptions] | @tsv' "$settings"; }
 
+# The first names on a partition, so that the wrong one is recognized before it is
+# erased. noload because replaying the journal would write to the disk.
+contents() {
+  local type options=ro dir
+  type=$(blkid -p -o value -s TYPE "$1" || true)
+  case "$type" in
+  ext4) options=ro,noload ;;
+  vfat) ;;
+  *) echo "${type:-no known filesystem}"; return ;;
+  esac
+  dir=$(mktemp -d)
+  if mount -t "$type" -o "$options" "$1" "$dir" 2>/dev/null; then
+    find "$dir" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort | sed -n '1,12p' | paste -sd ' '
+    umount "$dir"
+  else
+    echo "files that could not be read"
+  fi
+  rmdir "$dir"
+}
+
 show() {
   while IFS=$'\t' read -r mount_point device _; do
     printf '  %-10s %s\n' "$mount_point" "$(lsblk -dno PATH,SIZE,FSTYPE,LABEL "$device")"
+    if [[ "$1" == format ]]; then
+      printf '  %-10s now holds: %s\n' "" "$(contents "$device")"
+    fi
   done < <(partitions "$1")
 }
 

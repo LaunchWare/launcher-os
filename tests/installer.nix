@@ -188,14 +188,18 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
   (installerTest "kepthome" keptHome ''
     from difflib import unified_diff
 
-    def refuses(reason, settings="${keptHome.installSettings}"):
-        """The installer gives this reason, and writes nothing to the disk."""
+    def stops(**arguments):
+        """The installer fails and writes nothing to the disk. Returns its output."""
         written = "sync; udevadm settle; awk '{print $7}' /sys/block/vdb/stat"
         before = machine.succeed(written)
-        status, output = install(settings=settings)
+        status, output = install(**arguments)
         assert status != 0, output
-        assert reason in output and "Nothing was changed." in output, output
         assert machine.succeed(written) == before, "the disk was written to"
+        return output
+
+    def refuses(reason, **arguments):
+        output = stops(**arguments)
+        assert reason in output and "Nothing was changed." in output, output
 
     machine.succeed(
         "sgdisk -n1:0:+500M -t1:EF00 -u1:${uuid 1} -n2:0:+4G -u2:${uuid 2} -n3:0:0 -u3:${uuid 3} /dev/vdb",
@@ -267,6 +271,9 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
         home = record("/old/home")
         assert "uncommitted" in home and "1234:5678|4755" in home and "user.note" in home, home
         machine.succeed("umount /old/home")
+        output = stops(answer="nope")
+        assert "old-system" in output.split("now holds:")[1].splitlines()[0], output
+        assert "Aborted; nothing was changed." in output, output
         status, output = install()
         assert status == 0, output
         erased, kept = output.split("It will KEEP")

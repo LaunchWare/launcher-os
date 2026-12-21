@@ -62,13 +62,19 @@ The system SHALL generate the hardware configuration on the machine and save it 
 
 ### ADDED Requirement: Kept partitions
 
-For a host that chooses its partitions, the system SHALL format only the ones the host lists to format, and SHALL list what it will format and what it will keep before asking for confirmation. It SHALL NOT change the partition table. Files on a kept partition stay as they are, except that NixOS adds its boot files to a kept `/boot`.
+For a host that chooses its partitions, the system SHALL format only the ones the host lists to format, and SHALL list what it will format and what it will keep before asking for confirmation. For each partition it will format, it SHALL show the first names at the top of the filesystem there now, without writing to the disk. It SHALL NOT change the partition table. Files on a kept partition stay as they are, except that NixOS adds its boot files to a kept `/boot`.
 
 #### Scenario: Reinstalling with an existing home
 
 - **Given** a host that keeps `/home`, and a disk whose `/home` holds files
 - **When** the user confirms the install
 - **Then** the root filesystem is formatted, and the files in `/home` are unchanged
+
+#### Scenario: The wrong partition is listed
+
+- **Given** a host that lists the partition holding `/home` as the one to format for `/`
+- **When** the installer asks for confirmation
+- **Then** the names of the home directories on it are shown beside `/`
 
 #### Scenario: Another system's boot files
 

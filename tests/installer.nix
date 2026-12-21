@@ -83,10 +83,13 @@ let
       keep."/boot" = byUuid 1 "vfat";
       keep."/home" = byUuid 3 "ext4";
     };
-    # NixOS gives a home directory to its user's group, so a host that keeps one
-    # has to name the group the files already belong to.
+    # NixOS sets the group and mode of a user's home directory, so a host that
+    # keeps one has to declare those it already has.
     users.groups.alice.gid = 1000;
-    users.users.alice.group = "alice";
+    users.users.alice = {
+      group = "alice";
+      homeMode = "750";
+    };
   };
 
   # Hosts that could lose data have to fail before there is anything to install.
@@ -220,8 +223,8 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
         """Everything about the files under a directory, to compare before and after."""
         return machine.succeed(
             f"cd {home} && find . -printf '%p|%y|%U:%G|%m|%s|%T@|%i|%n|%l\\n' | sort"
-            # NixOS sets the owner of a user's home directory each time it starts, even
-            # to what it already is, so the change time of that one directory moves.
+            # NixOS sets the owner and mode of a user's home directory each time it
+            # starts, even to what they already are, so its change time moves.
             " && find . ! -path ./alice -printf '%p|%C@\\n' | sort"
             " && find . -type f -exec sha256sum {} + | sort"
             " && getfacl -Rnp . && getfattr -Rhd -m - ."
@@ -236,7 +239,7 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
             "mkdir -p /old/home/alice/docs /old/home/alice/work/launcher-os && cd /old/home/alice"
             " && echo precious > docs/file && ln docs/file docs/hardlink && ln -s /nowhere docs/dangling"
             " && echo mine > work/launcher-os/uncommitted && echo secret > key && touch 'docs/a name with spaces'"
-            " && chown -Rh 1000:1000 . && chmod 700 . && chmod 600 key"
+            " && chown -Rh 1000:1000 . && chmod 750 . && chmod 600 key"
             " && echo other > docs/not-alices && chown 1234:5678 docs/not-alices && chmod 4755 docs/not-alices"
             " && setfacl -m u:1234:r docs/file && setfattr -n user.note -v kept key"
             " && touch -d 2001-02-03 docs/file",

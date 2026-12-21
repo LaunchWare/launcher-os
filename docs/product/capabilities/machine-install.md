@@ -126,7 +126,7 @@ The system SHALL stop before changing anything if a partition a host lists is mi
 
 ### Requirement: Existing home left alone
 
-The system SHALL NOT write to a home directory that already exists on a kept partition, and SHALL NOT change the owner or permissions of anything in it. NixOS gives the home directory itself to its user's group, so the host SHALL name the group the files already belong to.
+The system SHALL NOT write to a home directory that already exists on a kept partition, and SHALL NOT change the owner or permissions of anything in it. NixOS sets the group and mode of the home directory itself, to the user's group and `homeMode` (700 by default), so the host SHALL declare the ones the directory already has.
 
 #### Scenario: Files of several owners
 

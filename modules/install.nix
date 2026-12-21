@@ -67,7 +67,7 @@ in
     keep = lib.mkOption {
       type = lib.types.attrsOf partition;
       default = { };
-      description = "Partitions the installer mounts without formatting, by mount point. Files already there stay; NixOS adds its boot files to a kept `/boot`.";
+      description = "Partitions the installer mounts without formatting, by mount point. Files already there stay, except on `/boot`, where NixOS replaces the boot loader's settings and the boot files of an earlier NixOS.";
     };
   };
 

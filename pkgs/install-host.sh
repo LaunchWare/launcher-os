@@ -85,8 +85,9 @@ if [[ -n "$(partitions format)" ]]; then
   echo "Installing $host will ERASE these partitions:"
   show format
   echo
-  echo "It will KEEP the files on these (NixOS adds its boot files to /boot):"
+  echo "It will KEEP the files on these:"
   show keep
+  echo "On /boot, NixOS replaces the boot loader's settings and any earlier NixOS's boot files."
 else
   disk=$(setting .disk)
   lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL "$disk"

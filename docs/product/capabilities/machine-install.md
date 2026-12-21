@@ -38,11 +38,11 @@ The system SHALL show what it is about to erase, and SHALL NOT change the disk u
 
 ### Requirement: Whole-disk install
 
-For a host that keeps no partitions, the system SHALL erase every partition on the target disk and create the layout the host declares.
+For a host that lists no partitions to format or keep, the system SHALL erase every partition on the target disk and create the layout the host declares.
 
 #### Scenario: Disk with existing data
 
-- **Given** the target disk holds partitions with data, and the host keeps none
+- **Given** the target disk holds partitions with data, and the host lists none
 - **When** the user confirms
 - **Then** all of them are destroyed, including any `/home`
 
@@ -106,7 +106,7 @@ The system SHALL ask for the primary user's password and SHALL NOT set one for r
 
 ### Requirement: Kept partitions
 
-For a host that chooses its partitions, the system SHALL format only the ones the host lists to format, and SHALL list what it will format and what it will keep before asking for confirmation. For each partition it will format, it SHALL show the first names at the top of the filesystem there now, without writing to the disk. It SHALL NOT change the partition table. Files on a kept partition stay as they are, except that NixOS adds its boot files to a kept `/boot`.
+For a host that chooses its partitions, the system SHALL format only the ones the host lists to format, and SHALL list what it will format and what it will keep before asking for confirmation. For each partition it will format, it SHALL show the first names at the top of the filesystem there now, without writing to the disk. It SHALL NOT change the partition table. Files on a kept partition stay as they are, except on a kept `/boot`. There NixOS adds its boot files, replaces the boot loader's settings, and removes the boot entries and kernels of an earlier NixOS.
 
 #### Scenario: Reinstalling with an existing home
 
@@ -124,7 +124,7 @@ For a host that chooses its partitions, the system SHALL format only the ones th
 
 - **Given** a host that keeps `/boot`, where another system has its boot files
 - **When** the user confirms the install
-- **Then** those files are still there beside the ones NixOS adds
+- **Then** its own files are still there beside the ones NixOS adds, and `loader/loader.conf` is the one NixOS wrote
 
 ### Requirement: Unexpected disks refused
 

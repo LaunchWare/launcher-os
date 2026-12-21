@@ -255,6 +255,8 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
             "mount /dev/vdb1 /old/boot && mount /dev/vdb2 /old/root && mount /dev/vdb3 /old/home",
             "rm -r /old/home/alice",
             "mkdir -p /old/boot/EFI/arch && echo loader > /old/boot/EFI/arch/old.efi",
+            "echo 'default arch.conf' > /old/boot/loader/loader.conf",
+            "echo 'title Old' > /old/boot/loader/entries/nixos-generation-99.conf",
             "echo old > /old/root/old-system",
             "mkdir -p /old/home/alice/docs /old/home/alice/work/launcher-os && cd /old/home/alice"
             " && echo precious > docs/file && ln docs/file docs/hardlink && ln -s /nowhere docs/dangling"
@@ -283,6 +285,8 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
         assert machine.succeed("sgdisk -p /dev/vdb") == table
         machine.succeed("test ! -e /mnt/old-system")
         machine.succeed("grep -q loader /mnt/boot/EFI/arch/old.efi")
+        machine.succeed("grep -q 'default nixos' /mnt/boot/loader/loader.conf")
+        machine.succeed("test ! -e /mnt/boot/loader/entries/nixos-generation-99.conf")
         after = record("/mnt/home")
         assert after == home, "\n".join(unified_diff(home.splitlines(), after.splitlines(), lineterm=""))
 

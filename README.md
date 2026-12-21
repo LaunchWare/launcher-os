@@ -9,7 +9,7 @@ A NixOS flake that builds a Hyprland and [DankMaterialShell](https://github.com/
 
 ## Installing a machine
 
-**Installing madthinkpad erases the whole disk, including any `/home`.** A host erases everything unless it lists the partitions to format and to keep under `launcher-os.install`. The installer says which before it changes anything.
+**Installing madthinkpad erases the whole disk, including any `/home`.** A host that lists no partitions under `launcher-os.install` erases everything. One that does formats only those under `format`. The installer says which before it changes anything.
 
 ### 1. Make the USB stick
 

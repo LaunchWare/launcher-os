@@ -29,7 +29,7 @@ bootstrap_ssb() {
     log_success "Default site-specific browsers installed"
     log_info "Available SSBs: GMail, Google Calendar, Zoom Web"
     log_info "These will appear in your Vicinae launcher (SUPER + Space)"
-    log_info "To add keybinds, see the SSB documentation in digital-brain/"
+    log_info "To add keybinds, see docs/product/capabilities/web-apps.md"
 
     return 0
 }

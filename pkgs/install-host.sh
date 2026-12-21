@@ -116,6 +116,7 @@ echo
 if [[ "$existing_home" -eq 0 ]]; then
   echo "Installed $host. Reboot, log in, then run: los bootstrap <dotfiles-repo-url>"
 else
-  echo "Installed $host, and left /home/$user as it was. Reboot and log in."
-  echo "The hardware configuration to commit is in ${dest#/mnt}/hosts/$host."
+  echo "Installed $host, and left the files in /home/$user as they were."
+  echo "Reboot, log in, then run this before los switch: los bootstrap <dotfiles-repo-url>"
+  echo "It commits the new hardware configuration, which is in ${dest#/mnt}/hosts/$host."
 fi

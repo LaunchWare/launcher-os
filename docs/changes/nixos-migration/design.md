@@ -81,7 +81,7 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [x] After a rehearsal on a virtual machine with files in `/home`, their contents, owners and permissions are unchanged
 - [x] Installing a host that declares a whole-disk layout works as before
 
-**Spec changes applied:** MODIFIED Confirmation before erasing, Whole-disk install and Hardware configuration recorded, ADDED Kept partitions, Unexpected disks refused and Existing home left alone, all in machine install; ADDED Installer test in quality gates.
+**Spec changes applied:** MODIFIED Confirmation before erasing, Whole-disk install, Hardware configuration recorded and First-login setup, ADDED Kept partitions, Unexpected disks refused and Existing home left alone, all in machine install; ADDED Installer test in quality gates.
 
 **Tracker item:**
 

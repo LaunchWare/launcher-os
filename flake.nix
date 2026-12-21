@@ -50,7 +50,7 @@
 
       # Not under `checks`: nix flake check would build it, and it needs KVM.
       packages.${system}.installer-test = pkgs.callPackage ./tests/installer.nix {
-        inherit (launcherPkgs) install-host;
+        inherit (launcherPkgs) install-host los;
         diskoModule = disko.nixosModules.disko;
       };
 

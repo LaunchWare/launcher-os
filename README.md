@@ -44,6 +44,8 @@ Log in, open a terminal, connect with `nmtui`, then run:
 los bootstrap https://github.com/dpickett/dotfiles.git
 ```
 
+If the install kept your home directory, run this before `los switch`. It copies the new hardware configuration from `/etc/nixos/launcher-os` into `~/work/launcher-os` and commits it; until then `los switch` would build with the old one.
+
 ### 5. Smoke test
 
 | Check | How |

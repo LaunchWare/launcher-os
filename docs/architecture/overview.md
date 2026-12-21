@@ -25,7 +25,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **`hosts/<name>/`** holds one machine: `default.nix` (kernel, hardware, enabled modules), `disk.nix` (disko layout) and `hardware-configuration.nix` (generated). `madthinkpad` is the only host.
 - **`pkgs/`** wraps shell scripts with their dependencies: `los`, `launcher-os-check` and the installer from `pkgs/`, and launch-or-focus, restart-app and the web app installer from `bin/`.
 - **The installer** is two scripts. `launcher-os-install` fetches the repository and builds the host's settings file. `launcher-os-install-host` does the rest from that file, without needing a network of its own.
-- **`tests/`** installs small hosts in a virtual machine with `launcher-os-install-host`.
+- **`tests/`** installs small hosts in a virtual machine with `launcher-os-install-host`, and runs `los bootstrap` after one of them.
 - **`default/hypr/`** holds the Hyprland defaults, in Lua.
 - **`.githooks/` and `.github/workflows/`** run the check command.
 - **`install/`** is the Arch installer. Nothing in the flake uses it. It is still linted.
@@ -43,6 +43,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **Commands the dotfiles and users call:** `los`, `launch-os-launch-or-focus.sh`, `launch-os-restart-app.sh` and `launcher-os-install-webapp`.
 - **F13** is sent by right Alt on the external keyboard. The dotfiles use it as a leader key.
 - **What the installer reads from a host:** the JSON file `system.build.installSettings`, with the host name, the user, any extra binary caches, and either the target disk with the script that erases it or the lists of partitions to format and to keep.
+- **`/etc/nixos/launcher-os`:** the installer's checkout, on a host whose home directory was kept. `los bootstrap` copies the hardware configuration from it.
 - **Environment variables:** `LAUNCHER_OS_FLAKE` for `los`; `LAUNCHER_OS_REPO` and `LAUNCHER_OS_BRANCH` for the installer.
 
 ## Invariants

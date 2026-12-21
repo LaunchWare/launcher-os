@@ -8,6 +8,7 @@
   testers,
   diskoModule,
   install-host,
+  los,
 }:
 let
   target =
@@ -113,11 +114,17 @@ let
               host.installSettings
             ];
           };
+          users.users.alice = {
+            isNormalUser = true;
+            uid = 1000;
+          };
           environment.systemPackages = [
             install-host
+            los
             pkgs.acl
             pkgs.attr
             pkgs.dosfstools
+            pkgs.git
             pkgs.gptfdisk
             pkgs.jq
           ];
@@ -275,6 +282,36 @@ linkFarmFromDrvs "launcher-os-installer-tests" [
     with subtest("puts its own checkout outside the home directory"):
         machine.succeed("grep -q marker /mnt/etc/nixos/launcher-os/marker")
         machine.succeed("test -s /mnt/etc/nixos/launcher-os/hosts/kepthome/hardware-configuration.nix")
-        assert "/etc/nixos/launcher-os" in output, output
+
+    with subtest("los bootstrap commits the hardware configuration from that checkout"):
+        hardware = "hosts/kepthome/hardware-configuration.nix"
+        commit = "git init -q && git add . && git -c user.name=test -c user.email=test@example.com commit -qm start"
+
+        def as_alice(command):
+            return machine.succeed(f"su - alice -c '{command}'")
+
+        # This machine stands in for the installed one, whose checkout has the new
+        # file uncommitted. The commit needs the name that the dotfiles bring.
+        machine.succeed(
+            "hostname kepthome && mkdir -p /etc/nixos && cp -a /mnt/etc/nixos/launcher-os /etc/nixos",
+            f"cd /etc/nixos/launcher-os && mv {hardware} /tmp/new && echo old > {hardware} && {commit}"
+            f" && mv /tmp/new {hardware}",
+        )
+        as_alice(
+            "mkdir dots work && cd dots && git config -f dot_gitconfig user.name Alice"
+            f" && git config -f dot_gitconfig user.email alice@example.com && {commit}"
+        )
+
+        def bootstraps():
+            as_alice("los bootstrap file:///home/alice/dots")
+            as_alice(f"cmp /etc/nixos/launcher-os/{hardware} work/launcher-os/{hardware}")
+            assert as_alice("git -C work/launcher-os status --porcelain") == ""
+            assert "Alice chore(kepthome)" in as_alice("git -C work/launcher-os log -1 --format=\"%an %s\"")
+
+        as_alice("cp -r /etc/nixos/launcher-os work && git -C work/launcher-os checkout -q .")
+        bootstraps()
+        # A kept home that had no checkout of its own.
+        as_alice("rm -rf work")
+        bootstraps()
   '')
 ]

@@ -15,7 +15,7 @@ let
   };
 in
 {
-  options.launcher-os.dev.enable = lib.mkEnableOption "development tooling: docker, nix-ld for mise, postgres";
+  options.launcher-os.dev.enable = lib.mkEnableOption "development tooling: docker, nix-ld for mise, postgres, android-tools";
 
   config = lib.mkIf cfg.enable {
     virtualisation.docker.enable = true;
@@ -101,6 +101,12 @@ in
       gcc
       gnumake
       pkg-config
+
+      # adb and fastboot. Just the package: `programs.adb.enable` was removed in
+      # 26.05 because systemd 258 gives the logged-in seat user an ACL on the
+      # device itself, so neither android-udev-rules nor an adbusers group is
+      # needed for `adb devices` to see a phone without sudo.
+      android-tools
 
       caddy
       cloudflared

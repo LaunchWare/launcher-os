@@ -15,7 +15,7 @@ let
   };
 in
 {
-  options.launcher-os.dev.enable = lib.mkEnableOption "development tooling: docker, nix-ld for mise, postgres";
+  options.launcher-os.dev.enable = lib.mkEnableOption "development tooling: docker, nix-ld for mise, postgres, android-tools";
 
   config = lib.mkIf cfg.enable {
     virtualisation.docker.enable = true;
@@ -101,6 +101,15 @@ in
       gcc
       gnumake
       pkg-config
+
+      # adb and fastboot. Just the package: `programs.adb.enable` is not in the
+      # pinned nixpkgs. systemd's own 70-uaccess.rules tags the ADB and Fastboot
+      # USB interfaces, so logind ACLs the device node to the seat user, and
+      # neither a udev rules package nor an adbusers group is the mechanism any
+      # more. If a phone ever does read `no permissions`, check with
+      # `udevadm info` whether ID_DEBUG_APPLIANCE was set and add a local rule;
+      # android-udev-rules was removed for the same reason and only throws.
+      android-tools
 
       caddy
       cloudflared

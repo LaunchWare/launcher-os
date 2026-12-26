@@ -1,6 +1,6 @@
 # Development environment
 
-Provides containers, a local database, language runtimes and coding agents on hosts with `launcher-os.dev.enable`.
+Provides containers, a local database, language runtimes, coding agents and Android device tools on hosts with `launcher-os.dev.enable`.
 
 ## Requirements
 
@@ -53,3 +53,13 @@ The system SHALL install Claude Code and the pi coding agent from nixpkgs-unstab
 - **Given** a newer version is in nixpkgs-unstable
 - **When** that input is updated and the host is rebuilt
 - **Then** the newer version is installed
+
+### Requirement: Android devices over USB
+
+The system SHALL provide `adb` and `fastboot`, and SHALL let the primary user talk to a connected Android device without `sudo`.
+
+#### Scenario: A phone in developer mode
+
+- **Given** an Android device with USB debugging on, plugged in, whose prompt the user has accepted
+- **When** the primary user runs `adb devices`
+- **Then** the device is listed as `device` rather than as `no permissions`

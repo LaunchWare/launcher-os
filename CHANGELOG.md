@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+There are no versions: a host runs a generation, picked from the boot menu.
+
+## [Unreleased]
+
+### Added
+
+- `adb` and `fastboot` on hosts with `launcher-os.dev.enable`, so a connected
+  Android device can be talked to without `sudo`.

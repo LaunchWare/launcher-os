@@ -102,10 +102,13 @@ in
       gnumake
       pkg-config
 
-      # adb and fastboot. Just the package: `programs.adb.enable` was removed in
-      # 26.05 because systemd 258 gives the logged-in seat user an ACL on the
-      # device itself, so neither android-udev-rules nor an adbusers group is
-      # needed for `adb devices` to see a phone without sudo.
+      # adb and fastboot. Just the package: `programs.adb.enable` is not in the
+      # pinned nixpkgs. systemd's own 70-uaccess.rules tags the ADB and Fastboot
+      # USB interfaces, so logind ACLs the device node to the seat user, and
+      # neither a udev rules package nor an adbusers group is the mechanism any
+      # more. If a phone ever does read `no permissions`, check with
+      # `udevadm info` whether ID_DEBUG_APPLIANCE was set and add a local rule;
+      # android-udev-rules was removed for the same reason and only throws.
       android-tools
 
       caddy

@@ -25,6 +25,7 @@ in
     dev.enable = true;
     apps.enable = true;
     gaming.enable = true;
+    localLlm.enable = true;
     printing.enable = true;
   };
 

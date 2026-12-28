@@ -114,6 +114,16 @@ CI SHALL install small test hosts onto disk images in a virtual machine, on pull
 - **When** CI runs
 - **Then** the installer check fails
 
+### ADDED Requirement: Services test
+
+CI SHALL run the services that hosts add for themselves in a virtual machine, with stand-ins for the hardware and the model, on pull requests and on pushes to `main`.
+
+#### Scenario: A service stops working
+
+- **Given** a pull request after which the first request no longer starts the model server
+- **When** CI runs
+- **Then** the services check fails
+
 ## capabilities/gaming.md
 
 New capability. Summary: Runs Steam games on hosts with `launcher-os.gaming.enable`.
@@ -134,10 +144,16 @@ New capability. Summary: Serves a language model on the machine itself on hosts 
 
 ### ADDED Requirement: Model server on demand
 
-The system SHALL start the model server when a local application first connects to it.
+The system SHALL start the model server when a local application first connects to it, and SHALL stop it after 15 minutes without a connection, to free the GPU's memory.
 
 #### Scenario: First request
 
 - **Given** a logged-in user and a model server that is not running
 - **When** an application sends a request
 - **Then** the server starts and answers it
+
+#### Scenario: Idle
+
+- **Given** a running model server that no application is connected to
+- **When** 15 minutes pass
+- **Then** it stops, and the next request starts it again

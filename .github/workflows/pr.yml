@@ -46,7 +46,7 @@ jobs:
         run: nix run .#check -- --full
 
   installer:
-    name: Installer
+    name: Virtual machine tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -65,3 +65,6 @@ jobs:
       # user's data, so it runs even though CI builds no real host.
       - name: Install onto disk images
         run: nix build .#installer-test --no-link --print-build-logs
+
+      - name: Run the services with stand-in hardware
+        run: nix build .#services-test --no-link --print-build-logs

@@ -21,6 +21,7 @@ The difference between two machines is the difference between two short files. A
 - [Web apps](capabilities/web-apps.md): Installs websites as applications with their own window, icon and link handling, and focuses them if they are already open.
 - [Development environment](capabilities/development-environment.md): Provides containers, a local database, language runtimes, coding agents and Android device tools on hosts with `launcher-os.dev.enable`.
 - [Gaming](capabilities/gaming.md): Runs Steam games on hosts with `launcher-os.gaming.enable`.
+- [Local language model](capabilities/local-language-model.md): Serves a language model on the machine itself on hosts with `launcher-os.localLlm.enable`.
 - [Device support](capabilities/device-support.md): Makes audio, Bluetooth, printers, scanners, laptop power and remote network access work on a host.
 - [Quality gates](capabilities/quality-gates.md): Checks the repository the same way by hand, in git hooks and in CI, so that broken configuration is caught before a machine is rebuilt.
 

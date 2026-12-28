@@ -11,6 +11,7 @@ inputs: {
     ./gaming.nix
     ./printing.nix
     ./laptop.nix
+    (import ./local-llm.nix inputs)
     ./remote-access.nix
   ];
 }

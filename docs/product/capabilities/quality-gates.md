@@ -73,3 +73,13 @@ CI SHALL install small test hosts onto disk images in a virtual machine, on pull
 - **Given** a pull request after which the installer no longer completes
 - **When** CI runs
 - **Then** the installer check fails
+
+### Requirement: Services test
+
+CI SHALL run the services that hosts add for themselves in a virtual machine, with stand-ins for the hardware and the model, on pull requests and on pushes to `main`.
+
+#### Scenario: A service stops working
+
+- **Given** a pull request after which the first request no longer starts the model server
+- **When** CI runs
+- **Then** the services check fails

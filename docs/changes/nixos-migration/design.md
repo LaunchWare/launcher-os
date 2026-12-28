@@ -101,9 +101,9 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [ ] The owner can log in to madxp over SSH when its display is not working
 - [ ] The GPU recovery runs at boot before the greeter, and Wake-on-LAN is configured unless the GPU bug has ruled it out
 - [ ] Steam finds the existing library on `/mnt/storage`
-- [ ] The local language model answers a request, from a server built for NixOS rather than the one built on Arch
+- [x] The local language model answers a request, from a server built for NixOS rather than the one built on Arch
 
-**Spec changes applied:** the ADDED requirements in gaming and local language model.
+**Spec changes applied:** the ADDED requirements in gaming and local language model; ADDED Services test in quality gates.
 
 **Tracker item:**
 
@@ -145,6 +145,7 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [ ] Services that write data are stopped and the backup is refreshed and verified before the install starts
 - [ ] `/home` and `/mnt/storage` are unchanged after the install
 - [ ] Every "back up" item in the inventory is confirmed present
+- [ ] The old `llama.*`, `llama-proxy.*` and `tmux.service` units are gone from `~/.config/systemd/user`: they point at Arch's paths, and either replace the system's units or take their port
 - [ ] The backup is kept until the owner says it can go
 
 **Spec changes applied:** none.

@@ -27,6 +27,35 @@ let
     HTTPServer(("127.0.0.1", 8083), Handler).serve_forever()
   '';
 
+  # Stands in for the login screen: logs alice in through greetd once /run/log-in exists.
+  greeter = writers.writePython3 "stand-in-greeter" { } ''
+    import json
+    import os
+    import socket
+    import struct
+    import time
+
+    while not os.path.exists("/run/log-in"):
+        time.sleep(0.2)
+
+    greetd = socket.socket(socket.AF_UNIX)
+    greetd.connect(os.environ["GREETD_SOCK"])
+
+
+    def request(**message):
+        body = json.dumps(message).encode()
+        greetd.sendall(struct.pack("=I", len(body)) + body)
+        (length,) = struct.unpack("=I", greetd.recv(4))
+        return json.loads(greetd.recv(length))
+
+
+    reply = request(type="create_session", username="alice")
+    while reply["type"] == "auth_message":
+        reply = request(type="post_auth_message_response", response="alice")
+    assert reply["type"] == "success", reply
+    request(type="start_session", cmd=["sleep", "infinity"], env=[])
+  '';
+
   # Stand-ins for the PCI tools. The card is on the bus when /run/card exists, and it
   # comes back after as many retrains as /run/retrains-needed says.
   lspci = writeShellScriptBin "lspci" ''
@@ -47,7 +76,11 @@ linkFarmFromDrvs "launcher-os-service-tests" [
       users.users.alice = {
         isNormalUser = true;
         uid = 1000;
-        linger = true;
+        password = "alice";
+      };
+      services.greetd = {
+        enable = true;
+        settings.default_session.command = "${greeter}";
       };
     };
     testScript = ''
@@ -55,7 +88,15 @@ linkFarmFromDrvs "launcher-os-service-tests" [
           return f"systemctl --user --machine=alice@.host {command}"
 
       machine.wait_for_unit("multi-user.target")
-      machine.wait_until_succeeds(user("is-active local-llm.socket"))
+
+      with subtest("the socket listens for the owner, not for the greeter"):
+          uid = machine.succeed("id -u greeter").strip()
+          machine.wait_until_succeeds(f"systemctl is-active user@{uid}.service")
+          machine.succeed("touch /run/log-in")
+          machine.wait_until_succeeds("systemctl is-active user@1000.service")
+          # The conflict only exists while both user managers are running.
+          machine.succeed(f"systemctl is-active user@{uid}.service")
+          machine.succeed(user("is-active local-llm.socket"))
 
       with subtest("nothing runs before the first request"):
           machine.fail(user("is-active local-llm-server.service"))

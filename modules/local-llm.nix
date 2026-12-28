@@ -26,6 +26,9 @@ in
     systemd.user.sockets.local-llm = {
       description = "Local language model, started on demand";
       wantedBy = [ "sockets.target" ];
+      # Not for the greeter, which has a user manager of its own. That one is still
+      # running when the owner's starts, and would hold the port.
+      unitConfig.ConditionUser = "!@system";
       # Both, because localhost can resolve to either.
       listenStreams = [
         "127.0.0.1:8082"

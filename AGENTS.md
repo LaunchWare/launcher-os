@@ -1,6 +1,6 @@
 # Agent guidance
 
-A NixOS flake that builds a Hyprland workstation. Run `nix run .#check -- --full` before pushing; CI runs the same command. CI also runs the installer test: after changing the installer or `los bootstrap`, run `nix build .#installer-test`, which needs KVM.
+A NixOS flake that builds a Hyprland workstation. Run `nix run .#check -- --full` before pushing; CI runs the same command. CI also runs two tests that need KVM: after changing the installer or `los bootstrap`, run `nix build .#installer-test`; after changing a service that `tests/services.nix` covers, run `nix build .#services-test`.
 
 ## Documentation
 

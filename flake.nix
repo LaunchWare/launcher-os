@@ -16,6 +16,13 @@
     dms.url = "github:AvengeMedia/DankMaterialShell/stable";
     vicinae.url = "github:vicinaehq/vicinae";
     handy.url = "github:cjpais/Handy";
+
+    # Pinned to a build: Qwen4 needs b12969 or later, and both nixpkgs are older. The
+    # weekly lock update does not move it. Once nixpkgs has caught up, use its package.
+    llama-cpp = {
+      url = "github:ggml-org/llama.cpp/b13549";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =
@@ -43,15 +50,23 @@
     {
       nixosModules.default = import ./modules inputs;
 
-      nixosConfigurations.madthinkpad = mkHost "madthinkpad";
+      nixosConfigurations = {
+        madthinkpad = mkHost "madthinkpad";
+        madxp = mkHost "madxp";
+      };
 
       # What `nix fmt` reaches for, and the same formatter the gates check with.
       formatter.${system} = pkgs.nixfmt;
 
-      # Not under `checks`: nix flake check would build it, and it needs KVM.
-      packages.${system}.installer-test = pkgs.callPackage ./tests/installer.nix {
-        inherit (launcherPkgs) install-host los;
-        diskoModule = disko.nixosModules.disko;
+      # Not under `checks`: nix flake check would build them, and they need KVM.
+      packages.${system} = {
+        installer-test = pkgs.callPackage ./tests/installer.nix {
+          inherit (launcherPkgs) install-host los;
+          diskoModule = disko.nixosModules.disko;
+        };
+        services-test = pkgs.callPackage ./tests/services.nix {
+          localLlm = import ./modules/local-llm.nix inputs;
+        };
       };
 
       apps.${system} = {

@@ -86,7 +86,7 @@ mapfile -t sh_files < <(select_files 'install/*.sh')
 # shebang of their own. nixpkgs shellchecks these as well, but only while
 # building the packages that embed them, and launch-or-focus pulls in 1.1 GiB
 # of Hyprland to get there -- too steep a price for linting forty lines.
-mapfile -t body_files < <(select_files 'bin/*' 'pkgs/*.sh')
+mapfile -t body_files < <(select_files 'bin/*' 'pkgs/*.sh' 'hosts/*.sh')
 
 mapfile -t workflow_files < <(select_files '.github/workflows/*.yml')
 

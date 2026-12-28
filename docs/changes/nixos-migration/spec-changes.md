@@ -114,6 +114,50 @@ CI SHALL install small test hosts onto disk images in a virtual machine, on pull
 - **When** CI runs
 - **Then** the installer check fails
 
+### ADDED Requirement: Services test
+
+CI SHALL run the services that hosts add for themselves in a virtual machine, with stand-ins for the hardware and the model, on pull requests and on pushes to `main`.
+
+#### Scenario: A service stops working
+
+- **Given** a pull request after which the first request no longer starts the model server
+- **When** CI runs
+- **Then** the services check fails
+
+## capabilities/device-support.md
+
+### ADDED Requirement: Graphics card missing at boot
+
+madxp SHALL check at boot, before the greeter starts, that its graphics card is on the PCIe bus, and SHALL retrain the link up to three times if it is not. The same check SHALL be available as `gpu-pcie-recover`.
+
+#### Scenario: Card missing
+
+- **Given** madxp started without its graphics card on the bus
+- **When** retraining the link brings the card back
+- **Then** the greeter starts after it, on the card's displays
+
+#### Scenario: Card stays missing
+
+- **Given** three attempts that did not bring the card back
+- **When** the last one ends
+- **Then** the boot continues, and the log says to turn the power off and on
+
+### ADDED Requirement: Reachable with a black screen
+
+madxp SHALL accept SSH logins from its owner, with a password, and SHALL refuse them from root. It SHALL turn on when it receives a Wake-on-LAN packet, and SHALL write its log to disk at least every 10 seconds.
+
+#### Scenario: The display has failed
+
+- **Given** madxp running with a black screen
+- **When** the owner connects to it over SSH from another machine on the network
+- **Then** they can log in, read the log and run `gpu-pcie-recover`
+
+#### Scenario: Waking it over the network
+
+- **Given** madxp suspended or turned off
+- **When** another machine on the network sends it a Wake-on-LAN packet
+- **Then** it turns on
+
 ## capabilities/gaming.md
 
 New capability. Summary: Runs Steam games on hosts with `launcher-os.gaming.enable`.
@@ -134,10 +178,16 @@ New capability. Summary: Serves a language model on the machine itself on hosts 
 
 ### ADDED Requirement: Model server on demand
 
-The system SHALL start the model server when a local application first connects to it.
+The system SHALL start the model server when a local application first connects to it, and SHALL stop it after 15 minutes without a connection, to free the GPU's memory.
 
 #### Scenario: First request
 
 - **Given** a logged-in user and a model server that is not running
 - **When** an application sends a request
 - **Then** the server starts and answers it
+
+#### Scenario: Idle
+
+- **Given** a running model server that no application is connected to
+- **When** 15 minutes pass
+- **Then** it stops, and the next request starts it again

@@ -20,10 +20,12 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 
 ## Components
 
-- **`flake.nix`** declares the inputs, exports `nixosModules.default`, defines each host through `mkHost`, and exposes the `install` and `check` apps and the formatter.
-- **`modules/`** holds the features. `base.nix` is unconditional: boot loader, networking, audio, Bluetooth, fonts, the primary user, a tmux service and command-line tools. `desktop.nix`, `dev.nix`, `apps.nix`, `printing.nix`, `laptop.nix` and `remote-access.nix` each act only when enabled. `default.nix` imports all of them with the DMS, Vicinae and Handy modules.
+- **`flake.nix`** declares the inputs, exports `nixosModules.default`, defines each host through `mkHost`, and exposes the `install` and `check` apps, the installer test and the formatter.
+- **`modules/`** holds the features. `base.nix` is unconditional: boot loader, networking, audio, Bluetooth, fonts, the primary user, a tmux service and command-line tools. `desktop.nix`, `dev.nix`, `apps.nix`, `printing.nix`, `laptop.nix` and `remote-access.nix` each act only when enabled. `install.nix` collects what the installer needs to know about a host. `default.nix` imports all of them with the DMS, Vicinae and Handy modules.
 - **`hosts/<name>/`** holds one machine: `default.nix` (kernel, hardware, enabled modules), `disk.nix` (disko layout) and `hardware-configuration.nix` (generated). `madthinkpad` is the only host.
-- **`pkgs/`** wraps shell scripts with their dependencies: `los`, `launcher-os-install` and `launcher-os-check` from `pkgs/`, and launch-or-focus, restart-app and the web app installer from `bin/`.
+- **`pkgs/`** wraps shell scripts with their dependencies: `los`, `launcher-os-check` and the installer from `pkgs/`, and launch-or-focus, restart-app and the web app installer from `bin/`.
+- **The installer** is two scripts. `launcher-os-install` fetches the repository and builds the host's settings file. `launcher-os-install-host` does the rest from that file, without needing a network of its own.
+- **`tests/`** installs small hosts in a virtual machine with `launcher-os-install-host`, and runs `los bootstrap` after one of them.
 - **`default/hypr/`** holds the Hyprland defaults, in Lua.
 - **`.githooks/` and `.github/workflows/`** run the check command.
 - **`install/`** is the Arch installer. Nothing in the flake uses it. It is still linted.
@@ -31,16 +33,17 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 ## Domain Model
 
 - A **host** imports every **module** and enables some of them. It names one primary user, whom modules add to the groups they need.
-- A host declares one disk layout. madthinkpad has a 1G boot partition, 36G swap (the resume device), a 187G root and `/home` on the rest.
+- A host either declares a whole disk with disko, or lists existing partitions to format and to keep. It cannot do both. madthinkpad has a 1G boot partition, 36G swap (the resume device), a 187G root and `/home` on the rest.
 - Building a host produces a **generation**.
 
 ## Contracts
 
-- **Module options:** `launcher-os.user`, and `launcher-os.<name>.enable` for `desktop`, `dev`, `apps`, `printing`, `laptop` and `remoteAccess`.
+- **Module options:** `launcher-os.user`, and `launcher-os.<name>.enable` for `desktop`, `dev`, `apps`, `printing`, `laptop` and `remoteAccess`. `launcher-os.install.format` and `launcher-os.install.keep` list partitions by mount point.
 - **`/etc/launcher-os/hypr`:** `autostart.lua`, `env.lua`, `bindings.lua`, `bindings/wm.lua` and `bindings/media.lua`, loaded by the dotfiles.
 - **Commands the dotfiles and users call:** `los`, `launch-os-launch-or-focus.sh`, `launch-os-restart-app.sh` and `launcher-os-install-webapp`.
 - **F13** is sent by right Alt on the external keyboard. The dotfiles use it as a leader key.
-- **What the installer reads from a host:** `disko.devices.disk.main.device`, `launcher-os.user`, and the extra substituters and their keys, which the desktop module sets.
+- **What the installer reads from a host:** the JSON file `system.build.installSettings`, with the host name, the user, any extra binary caches, and either the target disk with the script that erases it or the lists of partitions to format and to keep.
+- **`/etc/nixos/launcher-os`:** the installer's checkout, on a host whose home directory was kept. `los bootstrap` copies the hardware configuration from it.
 - **Environment variables:** `LAUNCHER_OS_FLAKE` for `los`; `LAUNCHER_OS_REPO` and `LAUNCHER_OS_BRANCH` for the installer.
 
 ## Invariants
@@ -49,6 +52,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **Graphics libraries come from Hyprland's nixpkgs** when the desktop is enabled. Held by `modules/desktop.nix`.
 - **The greeter and the shell use the same DMS package.** Held by `modules/desktop.nix`.
 - **A disabled module changes nothing.** Held by `lib.mkIf` in each module. The desktop module also turns off the Vicinae input server, which its upstream module enables by default.
-- **Hooks and CI run the same gates.** Both call `nix run .#check`.
+- **Hooks and CI run the same gates, except the installer test.** Both call `nix run .#check`. Only CI runs `nix build .#installer-test`, which needs KVM.
+- **The installer writes nothing to a home directory that already exists.** Checked by the installer test.
 - **Every host evaluates.** Checked by `nix run .#check -- --full`.
 - **The flake has no `checks` output,** so `nix flake check` builds nothing.

@@ -9,7 +9,7 @@ A NixOS flake that builds a Hyprland and [DankMaterialShell](https://github.com/
 
 ## Installing a machine
 
-**This erases the whole disk, including any `/home`.** Do not run it on a machine that holds data you need.
+**Installing madthinkpad erases the whole disk, including any `/home`.** A host that lists no partitions under `launcher-os.install` erases everything. One that does formats only those under `format`. The installer says which before it changes anything.
 
 ### 1. Make the USB stick
 
@@ -34,7 +34,7 @@ sudo nix --extra-experimental-features "nix-command flakes" \
   run github:LaunchWare/launcher-os#install -- madthinkpad
 ```
 
-It shows the target disk and waits for you to type the host name before erasing anything. At the end it asks for your password. Root gets none; use `sudo`. Reboot when it finishes.
+It shows what it will erase and waits for you to type the host name before erasing anything. At the end it asks for your password. Root gets none; use `sudo`. Reboot when it finishes.
 
 ### 4. First login
 
@@ -43,6 +43,8 @@ Log in, open a terminal, connect with `nmtui`, then run:
 ```sh
 los bootstrap https://github.com/dpickett/dotfiles.git
 ```
+
+If the install kept your home directory, run this before `los switch`. It copies the new hardware configuration from `/etc/nixos/launcher-os` into `~/work/launcher-os` and commits it; until then `los switch` would build with the old one.
 
 ### 5. Smoke test
 

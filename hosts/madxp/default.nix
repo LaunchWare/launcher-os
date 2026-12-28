@@ -6,6 +6,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
+    ./diagnostics.nix
     ./disk.nix
     ./gpu-recovery.nix
   ];

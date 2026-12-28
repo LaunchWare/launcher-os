@@ -103,7 +103,7 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [ ] Steam finds the existing library on `/mnt/storage`
 - [x] The local language model answers a request, from a server built for NixOS rather than the one built on Arch
 
-**Spec changes applied:** the ADDED requirements in gaming and local language model; ADDED Services test in quality gates; ADDED Graphics card missing at boot in device support.
+**Spec changes applied:** the ADDED requirements in gaming and local language model; ADDED Services test in quality gates; ADDED Graphics card missing at boot and Reachable with a black screen in device support.
 
 **Tracker item:**
 

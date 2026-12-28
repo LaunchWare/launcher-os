@@ -72,24 +72,39 @@ linkFarmFromDrvs "launcher-os-service-tests" [
     '';
   })
   (testers.runNixOSTest {
-    name = "launcher-os-gpu-recovery";
-    nodes.machine = _: {
-      imports = [ ../hosts/madxp/gpu-recovery.nix ];
-      systemd.tmpfiles.rules = [ "f /run/retrains-needed - - - - 2" ];
-      systemd.services.gpu-pcie-recover.path = lib.mkBefore [
-        lspci
-        setpci
-      ];
-      # In place of the greeter: notes whether the card was there when it started.
-      systemd.services.greetd = {
-        wantedBy = [ "multi-user.target" ];
-        script = "touch /run/greeter-started; test -e /run/card && touch /run/greeter-saw-card";
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
+    name = "launcher-os-madxp";
+    nodes.machine =
+      { pkgs, ... }:
+      {
+        imports = [
+          ../hosts/madxp/diagnostics.nix
+          ../hosts/madxp/gpu-recovery.nix
+        ];
+        users.users = {
+          root.password = "root";
+          alice = {
+            isNormalUser = true;
+            password = "alice";
+          };
         };
+        systemd.tmpfiles.rules = [ "f /run/retrains-needed - - - - 2" ];
+        systemd.services.gpu-pcie-recover.path = lib.mkBefore [
+          lspci
+          setpci
+        ];
+        # In place of the greeter: notes whether the card was there when it started.
+        systemd.services.greetd = {
+          wantedBy = [ "multi-user.target" ];
+          script = "touch /run/greeter-started; test -e /run/card && touch /run/greeter-saw-card";
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+        };
+        environment.systemPackages = [
+          pkgs.sshpass
+        ];
       };
-    };
     testScript = ''
       machine.wait_for_unit("multi-user.target")
 
@@ -110,6 +125,15 @@ linkFarmFromDrvs "launcher-os-service-tests" [
           assert machine.succeed("wc -l < /run/retrains").strip() == "3"
           machine.succeed("systemctl is-failed gpu-pcie-recover")
           machine.succeed("test -e /run/greeter-started")
+
+      with subtest("with the card gone, the owner can log in over SSH and root cannot"):
+          ssh = "sshpass -p {0} ssh -o StrictHostKeyChecking=no {0}@localhost id -un"
+          machine.wait_for_unit("sshd.service")
+          assert machine.succeed(ssh.format("alice")).strip() == "alice"
+          machine.fail(ssh.format("root"))
+
+      with subtest("every SysRq key works"):
+          assert machine.succeed("cat /proc/sys/kernel/sysrq").strip() == "1"
     '';
   })
 ]

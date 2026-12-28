@@ -81,3 +81,19 @@ madxp SHALL check at boot, before the greeter starts, that its graphics card is 
 - **Given** three attempts that did not bring the card back
 - **When** the last one ends
 - **Then** the boot continues, and the log says to turn the power off and on
+
+### Requirement: Reachable with a black screen
+
+madxp SHALL accept SSH logins from its owner, with a password, and SHALL refuse them from root. It SHALL turn on when it receives a Wake-on-LAN packet, and SHALL write its log to disk at least every 10 seconds.
+
+#### Scenario: The display has failed
+
+- **Given** madxp running with a black screen
+- **When** the owner connects to it over SSH from another machine on the network
+- **Then** they can log in, read the log and run `gpu-pcie-recover`
+
+#### Scenario: Waking it over the network
+
+- **Given** madxp suspended or turned off
+- **When** another machine on the network sends it a Wake-on-LAN packet
+- **Then** it turns on

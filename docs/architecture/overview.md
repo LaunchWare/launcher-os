@@ -22,7 +22,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 
 - **`flake.nix`** declares the inputs, exports `nixosModules.default`, defines each host through `mkHost`, and exposes the `install` and `check` apps, the installer test and the formatter.
 - **`modules/`** holds the features. `base.nix` is unconditional: boot loader, networking, audio, Bluetooth, fonts, the primary user, a tmux service and command-line tools. `desktop.nix`, `dev.nix`, `apps.nix`, `printing.nix`, `laptop.nix` and `remote-access.nix` each act only when enabled. `install.nix` collects what the installer needs to know about a host. `default.nix` imports all of them with the DMS, Vicinae and Handy modules.
-- **`hosts/<name>/`** holds one machine: `default.nix` (kernel, hardware, enabled modules), `disk.nix` (disko layout) and `hardware-configuration.nix` (generated). `madthinkpad` is the only host.
+- **`hosts/<name>/`** holds one machine: `default.nix` (kernel, hardware, enabled modules), `disk.nix` (disk layout) and `hardware-configuration.nix` (generated). `madthinkpad` is a laptop. `madxp` is a desktop that is described but not installed yet, so its hardware file is written by hand until the installer replaces it.
 - **`pkgs/`** wraps shell scripts with their dependencies: `los`, `launcher-os-check` and the installer from `pkgs/`, and launch-or-focus, restart-app and the web app installer from `bin/`.
 - **The installer** is two scripts. `launcher-os-install` fetches the repository and builds the host's settings file. `launcher-os-install-host` does the rest from that file, without needing a network of its own.
 - **`tests/`** installs small hosts in a virtual machine with `launcher-os-install-host`, and runs `los bootstrap` after one of them.
@@ -33,7 +33,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 ## Domain Model
 
 - A **host** imports every **module** and enables some of them. It names one primary user, whom modules add to the groups they need.
-- A host either declares a whole disk with disko, or lists existing partitions to format and to keep. It cannot do both. madthinkpad has a 1G boot partition, 36G swap (the resume device), a 187G root and `/home` on the rest.
+- A host either declares a whole disk with disko, or lists existing partitions to format and to keep. It cannot do both. madthinkpad has a 1G boot partition, 36G swap (the resume device), a 187G root and `/home` on the rest. madxp formats its root, keeps `/boot` and `/home`, and mounts a second disk at `/mnt/storage`, which the installer does not touch.
 - Building a host produces a **generation**.
 
 ## Contracts

@@ -43,7 +43,10 @@
     {
       nixosModules.default = import ./modules inputs;
 
-      nixosConfigurations.madthinkpad = mkHost "madthinkpad";
+      nixosConfigurations = {
+        madthinkpad = mkHost "madthinkpad";
+        madxp = mkHost "madxp";
+      };
 
       # What `nix fmt` reaches for, and the same formatter the gates check with.
       formatter.${system} = pkgs.nixfmt;

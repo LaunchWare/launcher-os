@@ -7,6 +7,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./disk.nix
+    ./gpu-recovery.nix
   ];
 
   networking.hostName = "madxp";

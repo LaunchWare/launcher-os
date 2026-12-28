@@ -1,6 +1,6 @@
 # Device support
 
-Makes audio, Bluetooth, printers, scanners, laptop power and remote network access work on a host.
+Makes audio, Bluetooth, printers, scanners, laptop power and remote network access work on a host, and works around madxp's hardware faults.
 
 Audio, Bluetooth and networking are on every host. The rest is turned on per host.
 
@@ -65,3 +65,19 @@ With `launcher-os.remoteAccess.enable`, the system SHALL run the Cloudflare One 
 - **Given** a host that was just switched
 - **When** the user runs `warp-cli registration new <team-name>` and signs in
 - **Then** the device is enrolled
+
+### Requirement: Graphics card missing at boot
+
+madxp SHALL check at boot, before the greeter starts, that its graphics card is on the PCIe bus, and SHALL retrain the link up to three times if it is not. The same check SHALL be available as `gpu-pcie-recover`.
+
+#### Scenario: Card missing
+
+- **Given** madxp started without its graphics card on the bus
+- **When** retraining the link brings the card back
+- **Then** the greeter starts after it, on the card's displays
+
+#### Scenario: Card stays missing
+
+- **Given** three attempts that did not bring the card back
+- **When** the last one ends
+- **Then** the boot continues, and the log says to turn the power off and on

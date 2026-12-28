@@ -124,6 +124,24 @@ CI SHALL run the services that hosts add for themselves in a virtual machine, wi
 - **When** CI runs
 - **Then** the services check fails
 
+## capabilities/device-support.md
+
+### ADDED Requirement: Graphics card missing at boot
+
+madxp SHALL check at boot, before the greeter starts, that its graphics card is on the PCIe bus, and SHALL retrain the link up to three times if it is not. The same check SHALL be available as `gpu-pcie-recover`.
+
+#### Scenario: Card missing
+
+- **Given** madxp started without its graphics card on the bus
+- **When** retraining the link brings the card back
+- **Then** the greeter starts after it, on the card's displays
+
+#### Scenario: Card stays missing
+
+- **Given** three attempts that did not bring the card back
+- **When** the last one ends
+- **Then** the boot continues, and the log says to turn the power off and on
+
 ## capabilities/gaming.md
 
 New capability. Summary: Runs Steam games on hosts with `launcher-os.gaming.enable`.

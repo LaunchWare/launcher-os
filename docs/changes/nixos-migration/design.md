@@ -95,9 +95,9 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 
 #### Acceptance Criteria
 
-- [ ] `madxp` evaluates in the quality gates and has been built in full
+- [x] `madxp` evaluates in the quality gates and has been built in full
 - [x] The host declares `/home` as kept, mounts `/mnt/storage` in place, and declares the group and mode the owner's home directory already has
-- [ ] Every item marked "recreate" in the inventory is provided by a module or by the host
+- [x] Every item marked "recreate" in the inventory is provided by a module or by the host
 - [ ] The owner can log in to madxp over SSH when its display is not working
 - [ ] The GPU recovery runs at boot before the greeter, and Wake-on-LAN is configured unless the GPU bug has ruled it out
 - [ ] Steam finds the existing library on `/mnt/storage`

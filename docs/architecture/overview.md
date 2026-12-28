@@ -21,7 +21,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 ## Components
 
 - **`flake.nix`** declares the inputs, exports `nixosModules.default`, defines each host through `mkHost`, and exposes the `install` and `check` apps, the installer test and the formatter.
-- **`modules/`** holds the features. `base.nix` is unconditional: boot loader, networking, audio, Bluetooth, fonts, the primary user, a tmux service and command-line tools. `desktop.nix`, `dev.nix`, `apps.nix`, `printing.nix`, `laptop.nix` and `remote-access.nix` each act only when enabled. `install.nix` collects what the installer needs to know about a host. `default.nix` imports all of them with the DMS, Vicinae and Handy modules.
+- **`modules/`** holds the features. `base.nix` is unconditional: boot loader, networking, audio, Bluetooth, fonts, the primary user, a tmux service and command-line tools. `desktop.nix`, `dev.nix`, `apps.nix`, `gaming.nix`, `printing.nix`, `laptop.nix` and `remote-access.nix` each act only when enabled. `install.nix` collects what the installer needs to know about a host. `default.nix` imports all of them with the DMS, Vicinae and Handy modules.
 - **`hosts/<name>/`** holds one machine: `default.nix` (kernel, hardware, enabled modules), `disk.nix` (disk layout) and `hardware-configuration.nix` (generated). `madthinkpad` is a laptop. `madxp` is a desktop that is described but not installed yet, so its hardware file is written by hand until the installer replaces it.
 - **`pkgs/`** wraps shell scripts with their dependencies: `los`, `launcher-os-check` and the installer from `pkgs/`, and launch-or-focus, restart-app and the web app installer from `bin/`.
 - **The installer** is two scripts. `launcher-os-install` fetches the repository and builds the host's settings file. `launcher-os-install-host` does the rest from that file, without needing a network of its own.
@@ -38,7 +38,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 
 ## Contracts
 
-- **Module options:** `launcher-os.user`, and `launcher-os.<name>.enable` for `desktop`, `dev`, `apps`, `printing`, `laptop` and `remoteAccess`. `launcher-os.install.format` and `launcher-os.install.keep` list partitions by mount point.
+- **Module options:** `launcher-os.user`, and `launcher-os.<name>.enable` for `desktop`, `dev`, `apps`, `gaming`, `printing`, `laptop` and `remoteAccess`. `launcher-os.install.format` and `launcher-os.install.keep` list partitions by mount point.
 - **`/etc/launcher-os/hypr`:** `autostart.lua`, `env.lua`, `bindings.lua`, `bindings/wm.lua` and `bindings/media.lua`, loaded by the dotfiles.
 - **Commands the dotfiles and users call:** `los`, `launch-os-launch-or-focus.sh`, `launch-os-restart-app.sh` and `launcher-os-install-webapp`.
 - **F13** is sent by right Alt on the external keyboard. The dotfiles use it as a leader key.

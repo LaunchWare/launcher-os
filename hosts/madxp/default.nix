@@ -24,6 +24,7 @@ in
     desktop.enable = true;
     dev.enable = true;
     apps.enable = true;
+    gaming.enable = true;
     printing.enable = true;
   };
 

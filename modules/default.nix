@@ -8,6 +8,7 @@ inputs: {
     (import ./desktop.nix inputs)
     (import ./dev.nix inputs)
     ./apps.nix
+    ./gaming.nix
     ./printing.nix
     ./laptop.nix
     ./remote-access.nix

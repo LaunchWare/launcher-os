@@ -53,7 +53,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 
 - **Hyprland, DMS, Vicinae and Handy do not follow the base nixpkgs.** Held by `flake.nix`; the lock file checker in CI is advisory for this reason.
 - **Graphics libraries come from Hyprland's nixpkgs** when the desktop is enabled. Held by `modules/desktop.nix`.
-- **The greeter and the shell use the same DMS package.** Held by `modules/desktop.nix`.
+- **The greeter is a package of its own, separate from the shell,** and its module builds it against the base nixpkgs even though its input keeps its own. Held by the `dank-greeter` input in `flake.nix` and `modules/desktop.nix`.
 - **A disabled module changes nothing.** Held by `lib.mkIf` in each module. The desktop module also turns off the Vicinae input server, which its upstream module enables by default.
 - **Hooks and CI run the same gates, except the virtual machine tests.** Both call `nix run .#check`. Only CI runs `nix build .#installer-test` and `nix build .#services-test`, which need KVM.
 - **The installer writes nothing to a home directory that already exists.** Checked by the installer test.

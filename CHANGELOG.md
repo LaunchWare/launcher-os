@@ -19,6 +19,10 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 ### Fixed
 
+- The login screen appears again. DankMaterialShell 2.0 moved the greeter out of
+  the shell package into a repository of its own, so the greeter the system was
+  starting no longer existed and the machine booted to a blank screen. Existing
+  greeter settings, wallpaper and colours carry over.
 - Prisma generates a client and runs migrations on hosts with
   `launcher-os.dev.enable`. Prisma publishes no engine for NixOS and refuses to
   download one, so the system supplies the engines nixpkgs builds, for Prisma 6.

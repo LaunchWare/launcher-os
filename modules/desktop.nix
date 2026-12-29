@@ -25,10 +25,12 @@ in
         extra-substituters = [
           "https://hyprland.cachix.org"
           "https://vicinae.cachix.org"
+          "https://nix-cache.duxlabs.dev"
         ];
         extra-trusted-public-keys = [
           "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
           "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
+          "dux-1:lrBykuzHKu9F6WsCbK83C9/uOrfqUY1kflRZtrUcMF0="
         ];
       };
 
@@ -72,11 +74,8 @@ in
         systemd.enable = true;
       };
 
-      services.displayManager.dms-greeter = {
+      programs.dms-greeter = {
         enable = true;
-        # Defaults to nixpkgs' older dms-shell, whose launcher writes a hyprlang
-        # config that Lua-era Hyprland rejects. Use the same DMS as the shell.
-        package = config.programs.dank-material-shell.package;
         compositor.name = "hyprland";
         configHome = config.users.users.${config.launcher-os.user}.home;
       };

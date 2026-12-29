@@ -2,7 +2,7 @@
   description = "launcher-os: a Hyprland + DankMaterialShell workstation on NixOS";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     disko = {
@@ -69,6 +69,9 @@
         services-test = pkgs.callPackage ./tests/services.nix {
           dev = import ./modules/dev.nix inputs;
           localLlm = import ./modules/local-llm.nix inputs;
+        };
+        greeter-test = pkgs.callPackage ./tests/greeter.nix {
+          launcherOs = self.nixosModules.default;
         };
       };
 

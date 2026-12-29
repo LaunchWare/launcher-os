@@ -27,5 +27,5 @@
 
   # Write the log out every 10 seconds instead of every 5 minutes, so that the last
   # lines before a hang are kept.
-  services.journald.extraConfig = "SyncIntervalSec=10s";
+  services.journald.settings.Journal.SyncIntervalSec = "10s";
 }

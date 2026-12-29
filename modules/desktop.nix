@@ -9,7 +9,6 @@ let
   cfg = config.launcher-os.desktop;
   system = pkgs.stdenv.hostPlatform.system;
   hyprlandFlake = inputs.hyprland.packages.${system};
-  hyprlandPkgs = inputs.hyprland.inputs.nixpkgs.legacyPackages.${system};
   unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
   launcherPkgs = pkgs.callPackage ../pkgs { hyprland = config.programs.hyprland.package; };
 in
@@ -41,13 +40,12 @@ in
         portalPackage = hyprlandFlake.xdg-desktop-portal-hyprland;
       };
 
-      # Hyprland from its flake links against its own nixpkgs' mesa; a mismatched
-      # system mesa breaks GL. Per the Hyprland wiki's NixOS instructions.
+      # The system's own mesa, not the one from Hyprland's nixpkgs that the Hyprland wiki
+      # recommends. Every graphical program loads it, and a program cannot load a mesa
+      # built against a newer glibc than its own: the greeter then draws nothing.
       hardware.graphics = {
         enable = true;
-        package = hyprlandPkgs.mesa;
         enable32Bit = true;
-        package32 = hyprlandPkgs.pkgsi686Linux.mesa;
       };
 
       xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];

@@ -7,6 +7,11 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 ## [Unreleased]
 
+### Changed
+
+- The base system is NixOS 26.11, up from 26.05. On madthinkpad the kernel moves
+  from 7.3 to 7.4; PostgreSQL stays on 18. `system.stateVersion` stays at 26.05.
+
 ### Added
 
 - `adb` and `fastboot` on hosts with `launcher-os.dev.enable`, so a connected
@@ -19,6 +24,10 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 ### Fixed
 
+- The login screen appears again on hosts whose desktop is newer than their base
+  system. The graphics driver came from Hyprland's packages and had become too new
+  for the greeter to load, so the machine booted to a cursor on an empty desktop.
+  The driver now comes from the base system.
 - The login screen appears again. DankMaterialShell 2.0 moved the greeter out of
   the shell package into a repository of its own, so the greeter the system was
   starting no longer existed and the machine booted to a blank screen. Existing

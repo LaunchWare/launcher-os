@@ -162,7 +162,11 @@ linkFarmFromDrvs "launcher-os-service-tests" [
     testScript = ''
       APP = "env PGPASSWORD=qwerty psql -h localhost -U app"
 
-      machine.wait_for_unit("postgresql.service")
+      # postgresql-setup, not postgresql: ensureUsers creates the roles from that
+      # unit, which only runs once the server is accepting connections. Waiting on
+      # the server alone is a race a warm machine wins and a CI runner loses, and
+      # postgres reports a role that does not exist yet as a failed password.
+      machine.wait_for_unit("postgresql-setup.service")
 
       with subtest("the owner is still a superuser over the local socket"):
           # -d, because psql would otherwise look for a database named after the user.

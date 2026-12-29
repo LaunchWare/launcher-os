@@ -13,7 +13,7 @@ Hyprland is a compositor only. A bar, notifications, a lock screen and device co
 
 ## Decision
 
-DankMaterialShell (DMS) provides the bar, notifications, control center, lock screen and greeter. Key bindings reach it through `dms ipc`.
+DankMaterialShell (DMS) provides the bar, notifications, control center and lock screen. Key bindings reach it through `dms ipc`.
 
 ## Alternatives Considered
 
@@ -23,4 +23,4 @@ DankMaterialShell (DMS) provides the bar, notifications, control center, lock sc
 
 - One component owns the shell surface, so separate bar and notification daemons are not added.
 - DMS moves quickly and depends on recent Hyprland and Quickshell; see [stable base, floating desktop](20260922-stable-base-floating-desktop.md).
-- The greeter runs from the same DMS package as the shell. The older nixpkgs version writes a config that Hyprland rejects.
+- The greeter used to run from the same DMS package as the shell. DMS 2.0 moved it out; see [the greeter comes from dux-greeter](20261228-greeter-from-dux-greeter.md).

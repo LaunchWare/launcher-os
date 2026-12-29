@@ -72,7 +72,7 @@ let
   # option naming the primary user, and unfree packages, since the coding agents
   # in its package list are unfree. Importing base.nix itself would bring the boot
   # loader, networking, audio and the whole command-line toolkit along for a
-  # database test.
+  # test of a database and four environment variables.
   baseStandIn =
     { lib, ... }:
     {
@@ -127,7 +127,7 @@ linkFarmFromDrvs "launcher-os-service-tests" [
     '';
   })
   (testers.runNixOSTest {
-    name = "launcher-os-postgres";
+    name = "launcher-os-dev";
     # So the node below may set nixpkgs.overlays: runNixOSTest pins node.pkgs,
     # which makes every nixpkgs.* option read-only.
     node.pkgsReadOnly = false;
@@ -183,6 +183,17 @@ linkFarmFromDrvs "launcher-os-service-tests" [
       with subtest("the role creates a database of its own"):
           machine.succeed("env PGPASSWORD=qwerty createdb -h localhost -U app myapp")
           assert machine.succeed(f"{APP} -d myapp -tAc 'SELECT current_database()'").strip() == "myapp"
+
+      with subtest("a login session is told where Prisma's engines are"):
+          # -l, because the variables arrive through the login process: pam_env
+          # for a graphical session, /etc/set-environment for a shell.
+          read = "su -l alice -c 'echo $PRISMA_SCHEMA_ENGINE_BINARY $PRISMA_QUERY_ENGINE_LIBRARY'"
+          schema_engine, query_engine = machine.succeed(read).split()
+
+          # Prisma resolves these paths and runs them without checking a version,
+          # so what they point at has to be an engine that works.
+          assert "schema-engine-cli" in machine.succeed(f"{schema_engine} --version")
+          machine.succeed(f"test -f {query_engine}")
     '';
   })
   (testers.runNixOSTest {

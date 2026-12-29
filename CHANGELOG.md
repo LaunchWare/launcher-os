@@ -19,6 +19,10 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 ### Fixed
 
+- Prisma generates a client and runs migrations on hosts with
+  `launcher-os.dev.enable`. Prisma publishes no engine for NixOS and refuses to
+  download one, so the system supplies the engines nixpkgs builds, for Prisma 6.
+  A project on another major version sets the same variables itself.
 - Ruby installed by mise starts. It needs two shared libraries that the other
   runtimes do not, and without them the interpreter stopped before running
   anything.

@@ -1,6 +1,7 @@
 inputs: {
   imports = [
     inputs.dms.nixosModules.default
+    inputs.dank-greeter.nixosModules.default
     inputs.vicinae.nixosModules.default
     inputs.handy.nixosModules.default
     ./install.nix

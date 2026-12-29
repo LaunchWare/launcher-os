@@ -14,6 +14,8 @@
     # the stable base is a documented cause of Hyprland build failures and cache misses.
     hyprland.url = "github:hyprwm/Hyprland";
     dms.url = "github:AvengeMedia/DankMaterialShell/stable";
+    # DMS 2.0 moved the greeter out of the shell package into its own repository.
+    dank-greeter.url = "github:duxlabs-dev/dux-greeter";
     vicinae.url = "github:vicinaehq/vicinae";
     handy.url = "github:cjpais/Handy";
 

@@ -39,7 +39,7 @@ in
     homeMode = "700";
   };
 
-  services.displayManager.dms-greeter.compositor.customConfig = builtins.readFile ./greeter.lua;
+  programs.dms-greeter.compositor.customConfig = builtins.readFile ./greeter.lua;
 
   # Editors and bundlers watch more files than the default allows.
   boot.kernel.sysctl."fs.inotify.max_user_watches" = 1048576;

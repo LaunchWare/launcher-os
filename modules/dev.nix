@@ -88,6 +88,22 @@ in
           name = user;
           ensureClauses.superuser = true;
         }
+        {
+          # What applications connect as, over loopback TCP, instead of each one
+          # running as the owner's superuser account. The password is here in the
+          # clear on purpose: postgres listens on localhost alone, so it guards
+          # nothing that is not already running on this machine. See
+          # docs/decisions/20261228-development-credentials-in-the-clear.md.
+          # There is no system user of this name, so the local socket's peer
+          # authentication refuses the role: applications need `-h localhost`.
+          name = "app";
+          ensureClauses = {
+            password = "qwerty";
+            # So that a framework's own `db:create` works. It owns what it
+            # creates and cannot reach another role's databases.
+            createdb = true;
+          };
+        }
       ];
     };
 

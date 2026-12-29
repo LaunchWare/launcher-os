@@ -65,6 +65,7 @@
           diskoModule = disko.nixosModules.disko;
         };
         services-test = pkgs.callPackage ./tests/services.nix {
+          dev = import ./modules/dev.nix inputs;
           localLlm = import ./modules/local-llm.nix inputs;
         };
       };

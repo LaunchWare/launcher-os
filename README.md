@@ -58,6 +58,7 @@ If the install kept your home directory, run this before `los switch`. It copies
 | Native dependencies | `npm i esbuild sharp` and `gem install pg nokogiri` in a scratch directory |
 | Docker | `docker run --rm hello-world` |
 | PostgreSQL | `createdb scratch && dropdb scratch` |
+| The application role | `PGPASSWORD=qwerty psql -h localhost -U app -c 'select current_user'`. The `-h` is needed: there is no system user `app`, so the local socket refuses it |
 | Android device | plug in a phone with USB debugging on, accept its prompt, then `adb devices`: it reads `device`, not `no permissions` |
 | Hibernate | `systemctl hibernate`, then power on: the session is restored |
 

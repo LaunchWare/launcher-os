@@ -25,7 +25,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **`hosts/<name>/`** holds one machine: `default.nix` (kernel, hardware, enabled modules), `disk.nix` (disk layout) and `hardware-configuration.nix` (generated). `madthinkpad` is a laptop. `madxp` is a desktop, with files of its own for recovering its graphics card, for reaching it when the screen is black and for the greeter's monitor layout. It is described but not installed yet, so its hardware file is written by hand until the installer replaces it.
 - **`pkgs/`** wraps shell scripts with their dependencies: `los`, `launcher-os-check` and the installer from `pkgs/`, and launch-or-focus, restart-app and the web app installer from `bin/`.
 - **The installer** is two scripts. `launcher-os-install` fetches the repository and builds the host's settings file. `launcher-os-install-host` does the rest from that file, without needing a network of its own.
-- **`tests/`** runs in virtual machines. `installer.nix` installs small hosts with `launcher-os-install-host`, and runs `los bootstrap` after one of them. `services.nix` runs the services that hosts add for themselves, with stand-ins for the hardware and the model.
+- **`tests/`** runs in virtual machines. `installer.nix` installs small hosts with `launcher-os-install-host`, and runs `los bootstrap` after one of them. `services.nix` runs the services that hosts add for themselves, with stand-ins for the hardware, the model and the base module.
 - **`default/hypr/`** holds the Hyprland defaults, in Lua.
 - **`.githooks/` and `.github/workflows/`** run the check command.
 - **`install/`** is the Arch installer. Nothing in the flake uses it. It is still linted.
@@ -41,6 +41,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **Module options:** `launcher-os.user`, and `launcher-os.<name>.enable` for `desktop`, `dev`, `apps`, `gaming`, `printing`, `laptop`, `localLlm` and `remoteAccess`. `launcher-os.install.format` and `launcher-os.install.keep` list partitions by mount point.
 - **`/etc/launcher-os/hypr`:** `autostart.lua`, `env.lua`, `bindings.lua`, `bindings/wm.lua` and `bindings/media.lua`, loaded by the dotfiles.
 - **`localhost:8082`:** the language model server, on hosts with `localLlm`. Its OpenAI-compatible interface is what local applications are configured with.
+- **`localhost:5432`:** the database, on hosts with `dev`. Applications connect as the `app` role, whose password is in `modules/dev.nix` in the clear; the primary user is a superuser over the local socket.
 - **Commands the dotfiles and users call:** `los`, `launch-os-launch-or-focus.sh`, `launch-os-restart-app.sh` and `launcher-os-install-webapp`.
 - **F13** is sent by right Alt on the external keyboard. The dotfiles use it as a leader key.
 - **What the installer reads from a host:** the JSON file `system.build.installSettings`, with the host name, the user, any extra binary caches, and either the target disk with the script that erases it or the lists of partitions to format and to keep.

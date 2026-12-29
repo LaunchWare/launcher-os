@@ -11,6 +11,10 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 - `adb` and `fastboot` on hosts with `launcher-os.dev.enable`, so a connected
   Android device can be talked to without `sudo`.
+- A PostgreSQL role named `app` for applications to connect as, over a loopback
+  TCP connection, instead of running as the owner's superuser account. Its
+  password is in the repository in the clear, and the database is not reachable
+  from outside the machine.
 
 ### Fixed
 

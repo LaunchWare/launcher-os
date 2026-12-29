@@ -1,11 +1,13 @@
 # Runs the services that hosts add for themselves in a virtual machine, with stand-ins
-# for the hardware and the model. Run it with `nix build .#services-test`; needs KVM.
+# for the hardware, the model and the base module. Run it with `nix build .#services-test`;
+# needs KVM.
 {
   lib,
   linkFarmFromDrvs,
   testers,
   writers,
   writeShellScriptBin,
+  dev,
   localLlm,
 }:
 let
@@ -65,6 +67,18 @@ let
     echo "$@" >> /run/retrains
     if [ "$(wc -l < /run/retrains)" -ge "$(cat /run/retrains-needed)" ]; then touch /run/card; fi
   '';
+
+  # Stands in for base.nix, for the two things the dev module needs from it: the
+  # option naming the primary user, and unfree packages, since the coding agents
+  # in its package list are unfree. Importing base.nix itself would bring the boot
+  # loader, networking, audio and the whole command-line toolkit along for a
+  # database test.
+  baseStandIn =
+    { lib, ... }:
+    {
+      options.launcher-os.user = lib.mkOption { type = lib.types.str; };
+      config.nixpkgs.config.allowUnfree = true;
+    };
 in
 linkFarmFromDrvs "launcher-os-service-tests" [
   (testers.runNixOSTest {
@@ -110,6 +124,57 @@ linkFarmFromDrvs "launcher-os-service-tests" [
           machine.succeed(user("stop local-llm.service"))
           machine.wait_until_fails(user("is-active local-llm-server.service"))
           assert machine.succeed("curl -sf --max-time 60 http://127.0.0.1:8082/") == "an answer"
+    '';
+  })
+  (testers.runNixOSTest {
+    name = "launcher-os-postgres";
+    # So the node below may set nixpkgs.overlays: runNixOSTest pins node.pkgs,
+    # which makes every nixpkgs.* option read-only.
+    node.pkgsReadOnly = false;
+    nodes.machine =
+      { lib, ... }:
+      {
+        imports = [
+          dev
+          baseStandIn
+        ];
+        config = {
+          launcher-os = {
+            user = "alice";
+            dev.enable = true;
+          };
+          users.users.alice = {
+            isNormalUser = true;
+            uid = 1000;
+          };
+          # texlive is 2.27 GB of the dev module's 3.46 GB and has nothing to do
+          # with the database. Stubbing the package is the way to keep it out of
+          # the image: environment.systemPackages cannot be overridden, because
+          # some sixty modules contribute to it -- including the ones that put
+          # bash and systemctl on the path, without which the test harness's own
+          # root shell never starts.
+          nixpkgs.overlays = [ (_: prev: { texliveMedium = prev.emptyDirectory; }) ];
+          # The mise runtimes are not under test, and their libraries are another
+          # graphics closure.
+          programs.nix-ld.enable = lib.mkForce false;
+        };
+      };
+    testScript = ''
+      APP = "env PGPASSWORD=qwerty psql -h localhost -U app"
+
+      machine.wait_for_unit("postgresql.service")
+
+      with subtest("the owner is still a superuser over the local socket"):
+          # -d, because psql would otherwise look for a database named after the user.
+          owner = """su alice -c 'psql -d postgres -tAc "SELECT usesuper FROM pg_user WHERE usename = current_user"'"""
+          assert machine.succeed(owner).strip() == "t"
+
+      with subtest("an application connects over TCP with the password"):
+          whoami = f"{APP} -d postgres -tAc 'SELECT current_user'"
+          assert machine.succeed(whoami).strip() == "app"
+
+      with subtest("the wrong password is refused"):
+          machine.fail("env PGPASSWORD=wrong psql -h localhost -U app -d postgres -tAc 'SELECT 1'")
     '';
   })
   (testers.runNixOSTest {

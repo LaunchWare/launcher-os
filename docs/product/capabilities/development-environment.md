@@ -26,7 +26,7 @@ The system SHALL run PostgreSQL 18 with the primary user as a superuser over the
 
 ### Requirement: A role for applications
 
-The system SHALL provide a PostgreSQL role named `app`, which authenticates with a password over a loopback TCP connection. The password is in the repository in the clear, and the role is not reachable from outside the machine.
+The system SHALL provide a PostgreSQL role named `app`, which authenticates with a password over a loopback TCP connection and SHALL be able to create databases. The password is in the repository in the clear, and the role is not reachable from outside the machine.
 
 #### Scenario: An application connecting
 
@@ -39,6 +39,12 @@ The system SHALL provide a PostgreSQL role named `app`, which authenticates with
 - **Given** a running host
 - **When** something connects as `app` with any other password
 - **Then** the connection is refused
+
+#### Scenario: An application creating its database
+
+- **Given** an application connected as `app`
+- **When** it creates a database
+- **Then** the database is created and `app` owns it
 
 ### Requirement: Precompiled runtimes run
 

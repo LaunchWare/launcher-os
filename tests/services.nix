@@ -175,6 +175,10 @@ linkFarmFromDrvs "launcher-os-service-tests" [
 
       with subtest("the wrong password is refused"):
           machine.fail("env PGPASSWORD=wrong psql -h localhost -U app -d postgres -tAc 'SELECT 1'")
+
+      with subtest("the role creates a database of its own"):
+          machine.succeed("env PGPASSWORD=qwerty createdb -h localhost -U app myapp")
+          assert machine.succeed(f"{APP} -d myapp -tAc 'SELECT current_database()'").strip() == "myapp"
     '';
   })
   (testers.runNixOSTest {

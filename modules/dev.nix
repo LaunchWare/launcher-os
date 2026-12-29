@@ -97,7 +97,12 @@ in
           # There is no system user of this name, so the local socket's peer
           # authentication refuses the role: applications need `-h localhost`.
           name = "app";
-          ensureClauses.password = "qwerty";
+          ensureClauses = {
+            password = "qwerty";
+            # So that a framework's own `db:create` works. It owns what it
+            # creates and cannot reach another role's databases.
+            createdb = true;
+          };
         }
       ];
     };

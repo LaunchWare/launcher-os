@@ -28,5 +28,6 @@ The greeter is a flake input of its own, `dank-greeter`, and the desktop module 
 - The greeter and the shell are versioned separately and can fall out of step. This is the cost the old arrangement avoided.
 - A third binary cache, `nix-cache.duxlabs.dev`, has to be configured, or the greeter is compiled locally.
 - The greeter's service user is `greeter`, not `dms-greeter`. Upstream re-chowns the state left in `/var/lib/dms-greeter`; the unused `dms-greeter` user lingers until a garbage collect.
+- The greeter's device access is the desktop module's to grant. Upstream's module declares no user, so `greeter` arrives from greetd's module with no supplementary groups, and `modules/desktop.nix` puts it in `video` and `render`.
 - Greeter settings are read from both the pre-2.0 `DankMaterialShell` directories and the current `dms` ones, so an upgrade keeps its wallpaper and colours.
 - The compositor config passed through `compositor.customConfig` is unchanged, so `hosts/madxp/greeter.lua` carried over as written.

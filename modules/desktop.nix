@@ -80,6 +80,18 @@ in
         configHome = config.users.users.${config.launcher-os.user}.home;
       };
 
+      # greetd's module creates the `greeter` user with no supplementary groups, and
+      # upstream's greeter module declares no user of its own. The nixpkgs module this
+      # replaced declared `dms-greeter` and put it in `video`, so the grant moved here
+      # along with everything else. Without it the shell opens no DRM device and renders
+      # in software: the compositor still starts, because logind grants the active
+      # session its seat's card, so the screen shows a cursor on an empty desktop with
+      # no way to log in. `render` is the node GBM asks for; neither module granted it.
+      users.users.greeter.extraGroups = [
+        "video"
+        "render"
+      ];
+
       programs.handy.enable = true;
       users.users.${config.launcher-os.user}.extraGroups = [ "input" ];
 

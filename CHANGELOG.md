@@ -19,6 +19,10 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 ### Fixed
 
+- The greeter draws its login screen. It runs as a user that arrives with no
+  supplementary groups, so it opened no DRM device and rendered in software,
+  which left the compositor running behind a cursor on an empty desktop with
+  nothing to log in to. It is now in `video` and `render`.
 - The login screen appears again. DankMaterialShell 2.0 moved the greeter out of
   the shell package into a repository of its own, so the greeter the system was
   starting no longer existed and the machine booted to a blank screen. Existing

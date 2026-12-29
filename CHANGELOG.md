@@ -24,6 +24,10 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 ### Fixed
 
+- The login screen appears again on hosts whose desktop is newer than their base
+  system. The graphics driver came from Hyprland's packages and had become too new
+  for the greeter to load, so the machine booted to a cursor on an empty desktop.
+  The driver now comes from the base system.
 - The login screen appears again. DankMaterialShell 2.0 moved the greeter out of
   the shell package into a repository of its own, so the greeter the system was
   starting no longer existed and the machine booted to a blank screen. Existing

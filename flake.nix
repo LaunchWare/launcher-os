@@ -70,6 +70,9 @@
           dev = import ./modules/dev.nix inputs;
           localLlm = import ./modules/local-llm.nix inputs;
         };
+        greeter-test = pkgs.callPackage ./tests/greeter.nix {
+          launcherOs = self.nixosModules.default;
+        };
       };
 
       apps.${system} = {

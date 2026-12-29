@@ -25,7 +25,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **`hosts/<name>/`** holds one machine: `default.nix` (kernel, hardware, enabled modules), `disk.nix` (disk layout) and `hardware-configuration.nix` (generated). `madthinkpad` is a laptop. `madxp` is a desktop, with files of its own for recovering its graphics card, for reaching it when the screen is black and for the greeter's monitor layout. It is described but not installed yet, so its hardware file is written by hand until the installer replaces it.
 - **`pkgs/`** wraps shell scripts with their dependencies: `los`, `launcher-os-check` and the installer from `pkgs/`, and launch-or-focus, restart-app and the web app installer from `bin/`.
 - **The installer** is two scripts. `launcher-os-install` fetches the repository and builds the host's settings file. `launcher-os-install-host` does the rest from that file, without needing a network of its own.
-- **`tests/`** runs in virtual machines. `installer.nix` installs small hosts with `launcher-os-install-host`, and runs `los bootstrap` after one of them. `services.nix` runs the services that hosts add for themselves, with stand-ins for the hardware, the model and the base module.
+- **`tests/`** runs in virtual machines. `installer.nix` installs small hosts with `launcher-os-install-host`, and runs `los bootstrap` after one of them. `services.nix` runs the services that hosts add for themselves, with stand-ins for the hardware, the model and the base module. `greeter.nix` boots the desktop module and waits for the login screen.
 - **`default/hypr/`** holds the Hyprland defaults, in Lua.
 - **`.githooks/` and `.github/workflows/`** run the check command.
 - **`install/`** is the Arch installer. Nothing in the flake uses it. It is still linted.
@@ -52,10 +52,11 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 ## Invariants
 
 - **Hyprland, DMS, Vicinae and Handy do not follow the base nixpkgs.** Held by `flake.nix`; the lock file checker in CI is advisory for this reason.
-- **Graphics libraries come from Hyprland's nixpkgs** when the desktop is enabled. Held by `modules/desktop.nix`.
+- **Graphics libraries come from the base nixpkgs,** not from Hyprland's, so that programs built from the base can load them. Held by `modules/desktop.nix`.
+- **The greeter draws a login screen at boot.** Checked by the greeter test.
 - **The greeter is a package of its own, separate from the shell,** and its module builds it against the base nixpkgs even though its input keeps its own. Held by the `dank-greeter` input in `flake.nix` and `modules/desktop.nix`.
 - **A disabled module changes nothing.** Held by `lib.mkIf` in each module. The desktop module also turns off the Vicinae input server, which its upstream module enables by default.
-- **Hooks and CI run the same gates, except the virtual machine tests.** Both call `nix run .#check`. Only CI runs `nix build .#installer-test` and `nix build .#services-test`, which need KVM.
+- **Hooks and CI run the same gates, except the virtual machine tests.** Both call `nix run .#check`. Only CI runs `nix build .#installer-test`, `nix build .#services-test` and `nix build .#greeter-test`, which need KVM.
 - **The installer writes nothing to a home directory that already exists.** Checked by the installer test.
 - **Every host evaluates.** Checked by `nix run .#check -- --full`.
 - **The flake has no `checks` output,** so `nix flake check` builds nothing.

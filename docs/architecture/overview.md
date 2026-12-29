@@ -42,6 +42,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **`/etc/launcher-os/hypr`:** `autostart.lua`, `env.lua`, `bindings.lua`, `bindings/wm.lua` and `bindings/media.lua`, loaded by the dotfiles.
 - **`localhost:8082`:** the language model server, on hosts with `localLlm`. Its OpenAI-compatible interface is what local applications are configured with.
 - **`localhost:5432`:** the database, on hosts with `dev`. Applications connect as the `app` role, whose password is in `modules/dev.nix` in the clear; the primary user is a superuser over the local socket.
+- **`PRISMA_SCHEMA_ENGINE_BINARY`, `PRISMA_QUERY_ENGINE_BINARY`, `PRISMA_QUERY_ENGINE_LIBRARY` and `PRISMA_FMT_BINARY`:** where Prisma's engines are, on hosts with `dev`. They name the Prisma 6 engines from nixpkgs; a project on another major version sets them for itself.
 - **Commands the dotfiles and users call:** `los`, `launch-os-launch-or-focus.sh`, `launch-os-restart-app.sh` and `launcher-os-install-webapp`.
 - **F13** is sent by right Alt on the external keyboard. The dotfiles use it as a leader key.
 - **What the installer reads from a host:** the JSON file `system.build.installSettings`, with the host name, the user, any extra binary caches, and either the target disk with the script that erases it or the lists of partitions to format and to keep.

@@ -31,6 +31,10 @@ in
         stdenv.cc.cc
         zlib
         zstd
+        # Both are Ruby's: gmp for Bignum, libxcrypt for String#crypt. Without
+        # either one the interpreter does not start at all.
+        gmp
+        libxcrypt
         openssl
         curl
         icu

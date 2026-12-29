@@ -11,3 +11,9 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 - `adb` and `fastboot` on hosts with `launcher-os.dev.enable`, so a connected
   Android device can be talked to without `sudo`.
+
+### Fixed
+
+- Ruby installed by mise starts. It needs two shared libraries that the other
+  runtimes do not, and without them the interpreter stopped before running
+  anything.

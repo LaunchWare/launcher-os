@@ -1,6 +1,6 @@
 # Agent guidance
 
-A NixOS flake that builds a Hyprland workstation. Run `nix run .#check -- --full` before pushing; CI runs the same command. CI also runs three tests that need KVM: after changing the installer or `los bootstrap`, run `nix build .#installer-test`; after changing a service that `tests/services.nix` covers, run `nix build .#services-test`; after changing the desktop module or updating `flake.lock`, run `nix build .#greeter-test`.
+A NixOS flake that builds a Hyprland workstation. Run `nix run .#check -- --full` before pushing; CI runs the same command. CI also runs three tests that need KVM: after changing the installer or `los bootstrap`, run `nix build .#installer-test`; after changing a service that `tests/services.nix` covers, run `nix build .#services-test`; after changing the desktop module or updating `flake.lock`, run `nix build .#greeter-test`. The greeter test takes about half an hour, so CI runs it only when `flake.lock`, `flake.nix`, `modules/desktop.nix`, `modules/default.nix` or `tests/greeter.nix` changes; start it by hand from the Actions tab for anything else that could reach the login screen.
 
 ## Documentation
 

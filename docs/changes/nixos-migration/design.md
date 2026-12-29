@@ -98,8 +98,8 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 - [x] `madxp` evaluates in the quality gates and has been built in full
 - [x] The host declares `/home` as kept, mounts `/mnt/storage` in place, and declares the group and mode the owner's home directory already has
 - [x] Every item marked "recreate" in the inventory is provided by a module or by the host
-- [ ] The owner can log in to madxp over SSH when its display is not working
-- [ ] The GPU recovery runs at boot before the greeter, and Wake-on-LAN is configured unless the GPU bug has ruled it out
+- [x] The owner can log in to madxp over SSH when its display is not working
+- [x] The GPU recovery runs at boot before the greeter, and Wake-on-LAN is configured unless the GPU bug has ruled it out
 - [ ] Steam finds the existing library on `/mnt/storage`
 - [x] The local language model answers a request, from a server built for NixOS rather than the one built on Arch
 
@@ -143,9 +143,9 @@ Covers everything marked "back up", and a copy of `/home` as protection against 
 #### Acceptance Criteria
 
 - [ ] Services that write data are stopped and the backup is refreshed and verified before the install starts
-- [ ] `/home` and `/mnt/storage` are unchanged after the install
+- [x] `/home` and `/mnt/storage` are unchanged after the install
 - [ ] Every "back up" item in the inventory is confirmed present
-- [ ] The old `llama.*`, `llama-proxy.*` and `tmux.service` units are gone from `~/.config/systemd/user`: they point at Arch's paths, and either replace the system's units or take their port
+- [x] The old `llama.*`, `llama-proxy.*` and `tmux.service` units are gone from `~/.config/systemd/user`: they point at Arch's paths, and either replace the system's units or take their port
 - [ ] The backup is kept until the owner says it can go
 
 **Spec changes applied:** none.

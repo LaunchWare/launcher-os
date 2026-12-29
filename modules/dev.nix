@@ -80,6 +80,28 @@ in
       ];
     };
 
+    # Prisma will not download its engines here: it reads /etc/os-release, asks
+    # for a binary target named linux-nixos and gets a 404, because no such build
+    # is published. Its own error says to supply the paths instead, and nixpkgs
+    # builds the engines against this system's glibc and OpenSSL -- nix-ld cannot
+    # help with a file that was never downloaded. These are the four variables
+    # the engines package declares in its own setup-hook, which is what a Nix
+    # development shell would set; setting them here covers every project without
+    # one. The major version has to match the projects on the machine, which are
+    # on Prisma 6: nothing checks the version, so a project on another major
+    # exports these itself and its own value wins. Prisma 7 drops the query
+    # engine, which leaves only the schema engine for migrations.
+    environment.sessionVariables =
+      let
+        engines = pkgs.prisma-engines_6;
+      in
+      {
+        PRISMA_SCHEMA_ENGINE_BINARY = "${engines}/bin/schema-engine";
+        PRISMA_QUERY_ENGINE_BINARY = "${engines}/bin/query-engine";
+        PRISMA_QUERY_ENGINE_LIBRARY = "${engines}/lib/libquery_engine.node";
+        PRISMA_FMT_BINARY = "${engines}/bin/prisma-fmt";
+      };
+
     services.postgresql = {
       enable = true;
       package = pkgs.postgresql_18;

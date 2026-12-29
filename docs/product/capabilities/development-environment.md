@@ -62,6 +62,28 @@ The system SHALL let dynamically linked programs built for other Linux distribut
 - **When** the user runs `ruby`
 - **Then** it starts, and arbitrary-precision arithmetic works
 
+### Requirement: Prisma's engines come from the system
+
+Prisma publishes no engine build for NixOS and refuses to download one. The system SHALL provide the Prisma engines, built for this system, for the major version the machine's projects use, through the environment variables Prisma reads. A project that needs another version SHALL be able to set those variables itself.
+
+#### Scenario: Generating a client
+
+- **Given** a project on the Prisma major version the system provides
+- **When** the user runs `prisma generate`
+- **Then** the client is generated, and no engine is downloaded
+
+#### Scenario: Running a migration
+
+- **Given** the same project and a database it can reach
+- **When** the user runs a migration
+- **Then** the schema engine runs it
+
+#### Scenario: A project on another major version
+
+- **Given** a project that sets the engine variables for itself
+- **When** it runs Prisma
+- **Then** its own engines are used rather than the system's
+
 ### Requirement: Native extensions compile
 
 The system SHALL provide a C compiler, make and pkg-config.

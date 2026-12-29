@@ -34,6 +34,12 @@ The system SHALL let dynamically linked programs built for other Linux distribut
 - **When** the user runs `node`
 - **Then** it starts
 
+#### Scenario: A runtime that needs a library the others do not
+
+- **Given** Ruby installed by mise, which links against libraries Node.js does not
+- **When** the user runs `ruby`
+- **Then** it starts, and arbitrary-precision arithmetic works
+
 ### Requirement: Native extensions compile
 
 The system SHALL provide a C compiler, make and pkg-config.

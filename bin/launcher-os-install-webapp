@@ -63,8 +63,11 @@ detect_ssb_browser() {
     if [[ -n "$desktop_path" ]]; then
       local binary
       binary=$(grep "^Exec=" "$desktop_path" | head -n1 | sed 's/^Exec=//' | awk '{print $1}' | xargs basename)
+      # The name has to be on PATH as well as known: a default browser recorded
+      # by another distribution names a binary this one may not have, and a
+      # launcher entry built on it would not open.
       for browser in "${CHROMIUM_BROWSERS[@]}"; do
-        if [[ "$binary" == "$browser" ]]; then
+        if [[ "$binary" == "$browser" ]] && command -v "$binary" &>/dev/null; then
           echo "$binary"
           return 0
         fi

@@ -31,4 +31,4 @@ The other direction works: a program on a newer glibc loads a mesa built against
 - An update of Hyprland alone can no longer stop programs from the base from loading the driver.
 - Between NixOS releases, mesa can be older than the one Hyprland was built with. If Hyprland comes to need a newer mesa, this has to be revisited.
 - The local language model uses the base's mesa too, through Vulkan.
-- `nix build .#greeter-test` boots the desktop and fails if the login screen is not drawn. It runs with the other virtual machine tests, in a CI job of its own because the desktop nearly fills a runner's disk.
+- `nix build .#greeter-test` boots the desktop and fails if the login screen is not drawn. It runs in a workflow of its own, because the desktop nearly fills a runner's disk and realising it takes about half an hour, and only on the changes that can reach the login screen.

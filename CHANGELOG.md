@@ -11,6 +11,10 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 - The base system is NixOS 26.11, up from 26.05. On madthinkpad the kernel moves
   from 7.3 to 7.4; PostgreSQL stays on 18. `system.stateVersion` stays at 26.05.
+- The login screen test runs in a workflow of its own, and only when a change can
+  reach the login screen, rather than on every pull request. It takes about half
+  an hour, because it realises the whole desktop closure on a runner. It can also
+  be started by hand from the Actions tab.
 
 ### Added
 

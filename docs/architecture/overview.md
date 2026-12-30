@@ -56,7 +56,7 @@ Current state only. Rationale lives in [decisions](../decisions/); planned work 
 - **The greeter draws a login screen at boot.** Checked by the greeter test.
 - **The greeter is a package of its own, separate from the shell,** and its module builds it against the base nixpkgs even though its input keeps its own. Held by the `dank-greeter` input in `flake.nix` and `modules/desktop.nix`.
 - **A disabled module changes nothing.** Held by `lib.mkIf` in each module. The desktop module also turns off the Vicinae input server, which its upstream module enables by default.
-- **Hooks and CI run the same gates, except the virtual machine tests.** Both call `nix run .#check`. Only CI runs `nix build .#installer-test`, `nix build .#services-test` and `nix build .#greeter-test`, which need KVM.
+- **Hooks and CI run the same gates, except the virtual machine tests.** Both call `nix run .#check`. Only CI runs `nix build .#installer-test`, `nix build .#services-test` and `nix build .#greeter-test`, which need KVM. The first two run on every pull request; the greeter test takes about half an hour, so it runs only when a change can reach the login screen, and on request.
 - **The installer writes nothing to a home directory that already exists.** Checked by the installer test.
 - **Every host evaluates.** Checked by `nix run .#check -- --full`.
 - **The flake has no `checks` output,** so `nix flake check` builds nothing.

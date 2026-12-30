@@ -9,6 +9,7 @@ in
     ./diagnostics.nix
     ./disk.nix
     ./gpu-recovery.nix
+    ./resume-probe.nix
   ];
 
   networking.hostName = "madxp";

@@ -97,3 +97,13 @@ madxp SHALL accept SSH logins from its owner, with a password, and SHALL refuse 
 - **Given** madxp suspended or turned off
 - **When** another machine on the network sends it a Wake-on-LAN packet
 - **Then** it turns on
+
+### Requirement: Quiet with no display lit
+
+madxp SHALL keep its graphics card powered while the system is awake, including when no display is lit, so that the card's fan stays quiet.
+
+#### Scenario: Both monitors off
+
+- **Given** madxp awake with both monitors turned off at their power buttons
+- **When** the card has been idle longer than its runtime suspend delay
+- **Then** the card is still powered and its fan stays quiet

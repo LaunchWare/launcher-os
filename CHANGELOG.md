@@ -28,6 +28,10 @@ There are no versions: a host runs a generation, picked from the boot menu.
 
 ### Fixed
 
+- madxp's graphics card fan no longer runs at full speed when both monitors are
+  turned off. The card powered itself down whenever no display was lit, and
+  nothing controlled the fan while it was down. It now stays powered while the
+  machine is awake.
 - The login screen appears again on hosts whose desktop is newer than their base
   system. The graphics driver came from Hyprland's packages and had become too new
   for the greeter to load, so the machine booted to a cursor on an empty desktop.

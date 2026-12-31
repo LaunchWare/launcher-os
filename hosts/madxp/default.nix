@@ -8,6 +8,7 @@ in
     ./hardware-configuration.nix
     ./diagnostics.nix
     ./disk.nix
+    ./gpu-power.nix
     ./gpu-recovery.nix
     ./resume-probe.nix
   ];

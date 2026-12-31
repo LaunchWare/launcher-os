@@ -13,9 +13,13 @@
 {
   # Arm the kernel's resume tracer before each sleep. This runs in the sleep-actions
   # service that NixOS defines for powerDownCommands, so it adds no unit of its own.
-  # The tracer scrambles the RTC by design, so the clock is wrong after each resume
-  # until timesyncd corrects it.
+  # The tracer keeps its record in the RTC, so the kernel cannot tell how long the machine
+  # slept, and the clock is slow by that long after each resume.
   powerManagement.powerDownCommands = "echo 1 > /sys/power/pm_trace";
+
+  # timesyncd does not notice, and would not ask for the time again until its next poll,
+  # about half an hour later. --no-block, so that a slow start cannot hold up the resume.
+  powerManagement.resumeCommands = "systemctl restart --no-block systemd-timesyncd.service";
 
   # Keep the console awake across suspend and resume, for the messages written after
   # the journal no longer can be.
